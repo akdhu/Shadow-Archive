@@ -1,0 +1,14 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: login
+          uri: lb://auth-service
+          predicates:
+            - name: Path
+              args:
+                patterns: /api/auth/**
+          filters:
+            - RewritePath=/api/auth/?(?<segment>.*),/$\{segment}
+
+
