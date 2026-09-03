@@ -22,9 +22,4 @@ public class FeignClientCtrller {
         return key;
     }
 
-    @GetMapping("/Hello")
-    public String hello(){
-        return "Hello word";
-    }
-
 }

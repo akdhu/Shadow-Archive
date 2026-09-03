@@ -11,3 +11,6 @@ spring:
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848
+secretpass:
+  sign:
+    key: 9f1e304c-cfe3-4a7d-81d7-b72a0a634086

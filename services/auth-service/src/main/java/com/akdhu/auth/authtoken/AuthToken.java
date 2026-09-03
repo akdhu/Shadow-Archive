@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 
 @Slf4j
-@Service
 public class AuthToken implements Token {
 
 
@@ -21,7 +20,7 @@ public class AuthToken implements Token {
         jwt.addPayloads(payloads);
 
         if (signKey == null) {
-            log.error("无法获取签名key请检查远程服务");
+            log.info("无法获取签名key请检查远程服务");
             return null;
         }
 
@@ -36,7 +35,7 @@ public class AuthToken implements Token {
         JWT jwt = JWT.create();
 
         if (signKey == null) {
-            log.error("无法获取签名key请检查远程服务");
+            log.info("无法获取签名key请检查远程服务");
             return null;
         }
 

@@ -4,6 +4,7 @@ package com.akdhu.auth.service;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.crypto.digest.BCrypt;
 import com.akdhu.auth.authtoken.AuthToken;
+import com.akdhu.auth.authtoken.TokenIssuer;
 import com.akdhu.auth.constant.Constants;
 import com.akdhu.auth.dao.UserDao;
 import com.akdhu.auth.model.clientdto.ClientUserDTO;
@@ -16,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -30,15 +33,14 @@ public class SignUpServiceImpl implements SignUpService {
     UserDao userDao;
 
     @Resource
-    AuthToken token;
+    TokenIssuer tokenIssuer;
 
-    @Resource
-    SecretPassFeignClient secretPassFeignClient;
 
     @Resource
     StringRedisTemplate stringRedisTemplate;
 
     @Override
+    @Transactional(rollbackFor = RuntimeException.class)
     public Result signUp(ClientUserDTO clientU) {
         String phoneNum = clientU.getPhone();
         String pw = clientU.getPassword();
@@ -48,7 +50,7 @@ public class SignUpServiceImpl implements SignUpService {
         DBUserDTO selectDBUDTO = userDao.selectOne(new QueryWrapper<DBUserDTO>()
                 .eq("username", userName));
         if(selectDBUDTO != null){
-            return Result.fail(HttpStatus.NOT_FOUND);
+            return Result.fail(HttpStatus.NOT_FOUND,"用户名已被使用");
         }
         // 生成唯一ID
         long userId = createUniqueId("userId");
@@ -67,10 +69,10 @@ public class SignUpServiceImpl implements SignUpService {
         int insert = userDao.insert(insertDBUDTO);
         if (insert ==0){
             log.error("数据库写入失败");
-            return Result.fail(HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new RuntimeException();
         }
 
-        // 生成accessTOKEN
+        // 生成accessTOKEN载荷
         Map<String, String> accessPayloadMap = new HashMap<>();
         accessPayloadMap.put("userId",String.valueOf(userId));
         accessPayloadMap.put("userName",userName);
@@ -80,25 +82,16 @@ public class SignUpServiceImpl implements SignUpService {
         String passTime = LocalDateTime.now().plusHours(1).format(pattern);
         accessPayloadMap.put("passTime",passTime);
 
-        String signKey = secretPassFeignClient.getSignKey();
 
-        String accessToken =token.getToken(accessPayloadMap,signKey);
+        Result<Map<String,String>> grantToken = tokenIssuer.grant(userName, accessPayloadMap,3L);
 
-        // refreshToken存redis
-        String refreshToken = token.getToken(signKey);
+        if (!grantToken.isSucceed()){
+            throw new RuntimeException("生成token失败");
+        }
+        Map<String, String> datas = grantToken.getBackData();
+        datas.put("role","0");
 
-        if (accessToken == null || refreshToken == null ) return Result.fail(HttpStatus.INTERNAL_SERVER_ERROR);
-
-        stringRedisTemplate.opsForValue().set(Constants.USER_TOKEN_PREFIX+userName,refreshToken,3, TimeUnit.DAYS);
-
-
-
-
-        HashMap<String, String> returnData = new HashMap<>();
-        returnData.put("accessToken",accessToken);
-        returnData.put("refreshToken",refreshToken);
-
-        return Result.ok(HttpStatus.OK,returnData);
+        return grantToken;
     }
 
     public long createUniqueId(String keyPrefix) {

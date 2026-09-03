@@ -11,4 +11,9 @@ spring:
           filters:
             - RewritePath=/api/auth/?(?<segment>.*),/$\{segment}
 
-
+        - id: test
+          uri: lb://auth-service
+          predicates:
+            - name: Path
+              args:
+                patterns: /login

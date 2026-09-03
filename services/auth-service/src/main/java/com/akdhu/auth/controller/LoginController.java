@@ -18,8 +18,9 @@ public class LoginController {
 
     @PostMapping("/login")
     public ResponseEntity login(@RequestBody ClientUserDTO clientU){
+        System.out.println("=======登录请求进来了==============");
         // 判断空值
-        if(BeanUtil.hasNullField(clientU,"userId","phone")){
+        if(BeanUtil.hasNullField(clientU,"userId","phone","role")){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("用户名或密码为空");
         }
         Result result = loginService.login(clientU);

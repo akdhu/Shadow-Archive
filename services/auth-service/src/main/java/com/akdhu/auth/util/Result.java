@@ -2,6 +2,8 @@ package com.akdhu.auth.util;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 
 @Data
@@ -12,17 +14,17 @@ public class Result<T> {
     private T backData;
 
 
-    public static Result ok(){
-        return new Result(null,true,null);
+    public static  Result ok(){
+        return new Result(HttpStatus.OK,true,null);
     }
-    public static Result ok(HttpStatusCode status){
+    public static  Result ok(HttpStatusCode status){
         return new Result(status,true,null);
     }
     public static <T> Result<T> ok(HttpStatusCode status,T backData){
         return new Result<>(status,true,backData);
     }
     public static <T> Result<T> ok(T backData){
-        return new Result<>(null,true,backData);
+        return new Result<>(HttpStatus.OK,true,backData);
     }
 
     public static Result fail(HttpStatusCode status){
