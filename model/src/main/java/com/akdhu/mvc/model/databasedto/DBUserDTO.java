@@ -1,17 +1,16 @@
-package com.akdhu.auth.model.databasedto;
+package com.akdhu.mvc.model.databasedto;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
-import org.springframework.cglib.core.Local;
 
 import java.time.LocalTime;
 import java.util.List;
 
 @TableName("user")
 @Data
-public class DBUserDTO{
+public class DBUserDTO {
     private Long id;
     @TableField("username")
     private String userName;
