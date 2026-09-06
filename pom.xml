@@ -12,6 +12,7 @@
     <modules>
         <module>services</module>
         <module>geteway</module>
+        <module>model</module>
     </modules>
     <groupId>com.akdhu.mvc</groupId>
     <artifactId>ShadowArchive</artifactId>
@@ -73,6 +74,12 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-pool2</artifactId>
                 <version>${common-pppl.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.akdhu.mvc</groupId>
+                <artifactId>model</artifactId>
+                <version>${project.version}</version>
             </dependency>
 
         </dependencies>

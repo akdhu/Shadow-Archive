@@ -3,14 +3,12 @@ package com.akdhu.auth.service;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.crypto.digest.BCrypt;
-import com.akdhu.auth.authtoken.AuthToken;
 import com.akdhu.auth.authtoken.TokenIssuer;
 import com.akdhu.auth.constant.Constants;
-import com.akdhu.auth.dao.UserDao;
+import com.akdhu.auth.dao.UserMapper;
 import com.akdhu.auth.model.clientdto.ClientUserDTO;
-import com.akdhu.auth.model.databasedto.DBUserDTO;
-import com.akdhu.auth.openfeign.secretpass.SecretPassFeignClient;
 import com.akdhu.auth.util.Result;
+import com.akdhu.mvc.model.databasedto.DBUserDTO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -24,13 +22,13 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
+
 @Slf4j
 @Service
 public class SignUpServiceImpl implements SignUpService {
 
     @Resource
-    UserDao userDao;
+    UserMapper userMapper;
 
     @Resource
     TokenIssuer tokenIssuer;
@@ -47,7 +45,7 @@ public class SignUpServiceImpl implements SignUpService {
         String userName = clientU.getUserName();
 
         // 查看用户是否存在
-        DBUserDTO selectDBUDTO = userDao.selectOne(new QueryWrapper<DBUserDTO>()
+        DBUserDTO selectDBUDTO = userMapper.selectOne(new QueryWrapper<DBUserDTO>()
                 .eq("username", userName));
         if(selectDBUDTO != null){
             return Result.fail(HttpStatus.NOT_FOUND,"用户名已被使用");
@@ -66,7 +64,7 @@ public class SignUpServiceImpl implements SignUpService {
         // =======写入数据库=========
         DBUserDTO insertDBUDTO = BeanUtil.copyProperties(clientU, DBUserDTO.class);
 
-        int insert = userDao.insert(insertDBUDTO);
+        int insert = userMapper.insert(insertDBUDTO);
         if (insert ==0){
             log.error("数据库写入失败");
             throw new RuntimeException();

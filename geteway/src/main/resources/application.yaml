@@ -11,6 +11,21 @@ spring:
   cloud:
     nacos:
       server-addr: 127.0.0.1:8848
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: 100
+  datasource:
+    url: jdbc:mysql://localhost:3306/shadow_archive
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
 secretpass:
   sign:
     key: 9f1e304c-cfe3-4a7d-81d7-b72a0a634086

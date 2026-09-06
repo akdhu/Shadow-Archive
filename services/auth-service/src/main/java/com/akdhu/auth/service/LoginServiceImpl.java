@@ -2,19 +2,17 @@ package com.akdhu.auth.service;
 
 
 import cn.hutool.crypto.digest.BCrypt;
-import com.akdhu.auth.authtoken.AuthToken;
 import com.akdhu.auth.authtoken.TokenIssuer;
 import com.akdhu.auth.constant.Constants;
-import com.akdhu.auth.dao.UserDao;
+import com.akdhu.auth.dao.UserMapper;
 import com.akdhu.auth.model.clientdto.ClientUserDTO;
-import com.akdhu.auth.model.databasedto.DBUserDTO;
 import com.akdhu.auth.util.Result;
+import com.akdhu.mvc.model.databasedto.DBUserDTO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -28,7 +26,7 @@ public class LoginServiceImpl implements LoginService {
     StringRedisTemplate stringRedisTemplate;
 
     @Resource
-    UserDao userDao;
+    UserMapper userMapper;
 
     @Resource
     private TokenIssuer tokenIssuer;
@@ -46,7 +44,7 @@ public class LoginServiceImpl implements LoginService {
             return Result.fail(HttpStatus.NOT_FOUND,"没有找到用户");
         }
         // 查询数据库
-        DBUserDTO user = userDao.selectOne(new QueryWrapper<DBUserDTO>().eq("username", userName));
+        DBUserDTO user = userMapper.selectOne(new QueryWrapper<DBUserDTO>().eq("username", userName));
         if (user == null){
             // 缓存穿透，将空值缓存到Redis存中
             stringRedisTemplate.opsForValue().set(

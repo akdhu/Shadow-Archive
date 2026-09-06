@@ -9,7 +9,6 @@ import cn.hutool.jwt.signers.HMacJWTSigner;
 import cn.hutool.jwt.signers.JWTSigner;
 import com.akdhu.auth.AuthMainApplication;
 import com.akdhu.auth.model.clientdto.ClientUserDTO;
-import com.akdhu.auth.model.databasedto.DBUserDTO;
 import com.akdhu.auth.openfeign.secretpass.SecretPassFeignClient;
 import jakarta.annotation.Resource;
 import org.springframework.boot.test.context.SpringBootTest;
