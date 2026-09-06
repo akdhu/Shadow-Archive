@@ -1,0 +1,144 @@
+<template>
+  <div class="headerComponent">
+    <el-menu
+      :default-active="activeIndex"
+      class="el-menu-demo"
+      mode="horizontal"
+      background-color="black"
+      text-color="#fff"
+      active-text-color="#ff5640"
+      @select="handleSelect"
+    >
+      <el-menu-item index="1">首页</el-menu-item>
+
+      <el-menu-item 
+      id="searchItem"
+      index="2">
+        <el-autocomplete
+          v-model="searchInput"
+          :trigger-on-focus="false"
+          :fetch-suggestions="querySearch"
+          placeholder="输入片名搜索"
+          :select-when-unmatch="true"
+          @keyup.enter.native="handleSearch"
+          
+        >
+
+        <template slot="suffix">
+        <i class="el-icon-search el-input__icon" @click="handleSearch" ></i>
+        </template>
+
+      </el-autocomplete>
+      </el-menu-item>
+
+      <el-submenu index="3" v-if="authRole">
+        <template slot="title">管理</template>
+        <el-menu-item index="3-1">影片管理</el-menu-item>
+      </el-submenu>
+
+  
+      <el-menu-item id="login" index="4" v-if="!loggedIn">
+        登录
+      </el-menu-item>
+
+      <el-submenu id="login" index="4" v-else>
+        <template slot="title">{{ userName }}</template>
+        <el-menu-item index="4-1">退出登录</el-menu-item>
+      </el-submenu>  
+
+    </el-menu>
+  </div>
+</template>
+
+<script>
+export default {
+  name: "Header",
+  data() {
+    return {
+      activeIndex: "1",
+      activeIndex2: "3",
+
+      // 搜索
+      searchInput: "",
+      menu : [],
+    };
+  },
+  computed: {
+    authRole(){
+      
+      return this.$authStore.role === '1'
+    },
+    loggedIn(){
+      return this.$authStore.isLoggedIn
+    },
+    userName(){
+      return this.$authStore.userName
+    }
+  },
+  methods: {
+    handleSelect(key) {
+      if(key === "4-1" && this.loggedIn){
+        this.$authStore.logOut()
+        return;
+      }
+      var routeMap = {
+        1: "/",
+        4: "/Login",
+        "3-1": "/filmManagement",
+      };
+      this.$router.push(routeMap[key]).catch(() => {});
+    },
+    querySearch(queryString, callback) {
+
+      var result = queryString ? this.searchState(queryString)  : localStorage.getItem("searchHistory") ;
+      console.log(result);
+      clearTimeout(this.timeout);
+      this.timeout = setTimeout(() => {
+        callback(result);
+      }, 3000 * Math.random());
+    },
+    searchState(queryString) {
+      console.log("搜索关键字：" + queryString);
+      // ES查询返回关键字
+      return [{value: "数据查出来了"}]
+    },
+    handleSearch(item) {
+      // 后端ES查询返回电影详情
+      console.log("搜索结果：" + item);
+      console.log(item);
+    },
+
+  },
+};
+</script>
+
+<style scoped>
+.headerComponent {
+  background-color: #000000;
+  position: relative;
+}
+
+/* 搜索框位置 */
+::v-deep #searchItem:hover {
+  background-color: #000000f0 !important;
+}
+
+.el-menu {
+  margin: 0 100px;
+}
+
+/* 搜索输入框 */
+::v-deep .el-input__inner{
+  background-color: #000000;
+}
+
+::v-deep .el-input__inner:focus{
+  border: 1px solid #ff5640;
+}
+
+#login {
+  margin-left: auto;
+  position: absolute;
+  right: 0;
+}
+</style>

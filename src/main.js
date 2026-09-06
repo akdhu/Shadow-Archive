@@ -1,0 +1,58 @@
+import Vue from 'vue'
+import App from './App.vue'
+import VueRouter from 'vue-router'
+import router from './router/index.js'
+import 'element-ui/lib/theme-chalk/index.css';
+import {
+  Row,
+  Button,
+  Form,
+  FormItem,
+  Input,
+  Container,
+  Aside,
+  Main,
+  Link,
+  Message,
+  PageHeader,
+  Avatar,
+  Tag,
+  Menu,
+  MenuItem,
+  Submenu,
+  Autocomplete,
+  Popover,
+  Empty,
+
+} from 'element-ui';
+import authStore from './authStore.js'
+
+Vue.use(VueRouter);
+Vue.use(Row);
+Vue.use(Button);
+Vue.use(Form);
+Vue.use(FormItem);
+Vue.use(Input);
+Vue.use(Aside);
+Vue.use(Main);
+Vue.use(Container);
+Vue.use(Link);
+Vue.use(PageHeader);
+Vue.use(Avatar);
+Vue.use(Tag);
+Vue.use(Menu);
+Vue.use(MenuItem);
+Vue.use(Submenu);
+Vue.use(Autocomplete);
+Vue.use(Popover);
+Vue.use(Empty);
+Vue.config.productionTip = false
+
+Vue.prototype.$message = Message;
+Vue.prototype.$authStore = authStore
+
+new Vue({
+  render: h => h(App),
+  router: router,
+
+}).$mount('#app')

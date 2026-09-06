@@ -1,0 +1,58 @@
+import VueRouter from 'vue-router'
+import authStore from '../authStore.js'
+
+const router = new VueRouter({
+  routes: [
+    {
+      name: 'Login',
+      path: '/login',
+      component: () => import('../views/login.vue'),
+    },
+    {
+      path: '/signUp',
+      component: () => import('../views/signUp.vue'),
+      meta: { requiresAuth: false },
+    },
+    {
+      name: 'Index',
+      path: '/',
+      component: () => import('../views/index.vue'),
+      children: [
+        {
+          name: 'Home',
+          path: '/',
+          component: () => import('../components/home.vue'),
+        },
+        {
+          name: 'FilmManager',
+          path: '/filmManagement',
+          component: () => import('../components/filmManager.vue'),
+          meta: { requiresAuth: true },
+        }
+      ],
+      meta: { requiresAuth: false },
+    },
+  ]
+});
+router.beforeEach((to, from, next) => {
+  const token = localStorage.getItem('accessToken');
+  // 判断是否需要登录
+  if (!to.meta.requiresAuth) {
+    return next()
+  }
+  // 需要登录判断没有token时跳转登录页
+  if (!token) {
+    return next({ path: '/login' })
+  }
+  // 有token时判断角色不是管理员直接跳转首页
+  if (to.name === 'FilmManager') {
+    return authStore.isLoggedIn ? next() : next({ path: '/' })
+  }
+
+  return next({
+    path: '/login',
+  });
+
+});
+
+export default router;
