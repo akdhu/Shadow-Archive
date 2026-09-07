@@ -23,6 +23,8 @@ import {
   Autocomplete,
   Popover,
   Empty,
+  Col,
+  Card,
 
 } from 'element-ui';
 import authStore from './authStore.js'
@@ -46,6 +48,9 @@ Vue.use(Submenu);
 Vue.use(Autocomplete);
 Vue.use(Popover);
 Vue.use(Empty);
+Vue.use(Col);
+Vue.use(Card);
+
 Vue.config.productionTip = false
 
 Vue.prototype.$message = Message;

@@ -46,7 +46,7 @@ router.beforeEach((to, from, next) => {
   }
   // 有token时判断角色不是管理员直接跳转首页
   if (to.name === 'FilmManager') {
-    return authStore.isLoggedIn ? next() : next({ path: '/' })
+    return token ? next() : next({ path: '/' })
   }
 
   return next({

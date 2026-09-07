@@ -11,13 +11,15 @@ sendRequest.interceptors.request.use((config) => {
     
     var accessToken = localStorage.getItem("accessToken");
     var refreshToken = localStorage.getItem("refreshToken");
+
+    config.headers['Content-Type'] = 'application/json';
     
     if (accessToken) {
-        config.headers.common['Authorization'] = accessToken;
-        config.headers.common['RefreshToken'] = refreshToken;
-        config.headers.common['Content-Type'] = 'application/json';
+        config.headers['Authorization'] = accessToken;
     }
-    
+    if(refreshToken){
+        config.headers['RefreshToken'] = refreshToken;
+    }
     return config;
 })
 
@@ -29,8 +31,8 @@ sendRequest.interceptors.response.use(
         
         return res;
     },(err)=>{
-        console.log(err);
-        switch(err.response.status){
+        if(err){
+                    switch(err.response.status){
             case 401:
                 localStorage.removeItem("accessToken");
                 Message.error("登录过期，请重新登录");
@@ -43,11 +45,12 @@ sendRequest.interceptors.response.use(
                 break;
             case 500:
                 Message.error("服务器内部错误");
-
                 break;
             default:
                 Message.error(err.message);
         }
+        }
+
         return Promise.reject(err);
     }
 )
