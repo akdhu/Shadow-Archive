@@ -25,7 +25,11 @@ import {
   Empty,
   Col,
   Card,
-
+  Dialog,
+  Upload,
+  Select,
+  Option,
+  InputNumber,
 } from 'element-ui';
 import authStore from './authStore.js'
 
@@ -50,6 +54,11 @@ Vue.use(Popover);
 Vue.use(Empty);
 Vue.use(Col);
 Vue.use(Card);
+Vue.use(Dialog);
+Vue.use(Upload);
+Vue.use(Select);
+Vue.use(Option);
+Vue.use(InputNumber);
 
 Vue.config.productionTip = false
 

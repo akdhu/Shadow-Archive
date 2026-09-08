@@ -51,6 +51,8 @@
 </template>
 
 <script>
+import sendRequest from '@/router/request';
+
 export default {
   name: "Header",
   data() {
@@ -99,7 +101,16 @@ export default {
     },
     searchState(queryString) {
       console.log("搜索关键字：" + queryString);
+      const keyword =[]
       // ES查询返回关键字
+      sendRequest("/film/filmKeyWord",{
+        params:{
+          keyWord: queryString,
+        }
+      }).then(res => {
+        console.log(res);
+      })
+      
       return [{value: "数据查出来了"}]
     },
     handleSearch(item) {
