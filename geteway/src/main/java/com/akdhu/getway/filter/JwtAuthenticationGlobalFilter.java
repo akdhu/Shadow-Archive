@@ -44,7 +44,8 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
 
     // 白名单路径
     private static final List<String> WHITE_PATH = List.of(
-            "/api/auth/"
+            "/api/auth/",
+            "/api/film/"
     );
 
     @Resource
@@ -58,7 +59,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
 
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
-        System.out.println(path);
+
         // 判断请求路径是否在白名单里
         boolean isInWhitePath = WHITE_PATH.stream().anyMatch(path::startsWith);
         if (isInWhitePath) {

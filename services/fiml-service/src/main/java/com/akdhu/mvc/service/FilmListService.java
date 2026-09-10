@@ -1,4 +1,4 @@
-package com.akdhu.mvc;
+package com.akdhu.mvc.service;
 
 import com.akdhu.mvc.model.ESFilmDTO;
 import org.springframework.data.domain.Page;

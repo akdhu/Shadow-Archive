@@ -1,0 +1,30 @@
+package com.akdhu.mvc.controller;
+
+import com.akdhu.mvc.service.FilmListService;
+import com.akdhu.mvc.model.ESFilmDTO;
+import jakarta.annotation.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class FiilmListController {
+
+    @Resource
+    FilmListService filmListService;
+
+    @GetMapping("/getFilmList")
+    public ResponseEntity<Page<ESFilmDTO>> getFilmList(@RequestParam int page){
+        if(page < 0){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
+        Page<ESFilmDTO> filmList = filmListService.getFilmList(page);
+        return ResponseEntity.status(HttpStatus.OK).body(filmList);
+    }
+
+
+}

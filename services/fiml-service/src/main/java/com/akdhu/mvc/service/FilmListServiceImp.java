@@ -1,4 +1,4 @@
-package com.akdhu.mvc;
+package com.akdhu.mvc.service;
 
 import com.akdhu.mvc.dao.elasticsearch.FilmMapper;
 import com.akdhu.mvc.model.ESFilmDTO;
@@ -17,7 +17,7 @@ public class FilmListServiceImp implements FilmListService{
     @Override
     public Page<ESFilmDTO> getFilmList(int page) {
         Sort sort = Sort.by(Sort.Direction.DESC, "db_id");
-        PageRequest pageRequest = PageRequest.of(page-1, 10,sort);
+        PageRequest pageRequest = PageRequest.of(page, 10,sort);
         return filmMapper.findAll(pageRequest);
     }
 }

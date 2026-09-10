@@ -1,0 +1,8 @@
+package com.akdhu.mvc.dao.elasticsearch;
+
+import com.akdhu.mvc.model.ESFilmDTO;
+import org.springframework.data.elasticsearch.repository.ElasticsearchRepository;
+
+public interface FilmMapper extends ElasticsearchRepository<ESFilmDTO,Long> {
+
+}

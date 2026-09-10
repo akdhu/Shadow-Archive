@@ -10,10 +10,12 @@ spring:
                 patterns: /api/auth/**
           filters:
             - RewritePath=/api/auth/?(?<segment>.*),/$\{segment}
-
-        - id: test
-          uri: lb://auth-service
+        - id:
+          uri: lb://film-service
           predicates:
             - name: Path
               args:
-                patterns: /login
+                patterns: /api/film/**
+          filters:
+            - RewritePath=/api/film/?(?<segment>.*),/$\{segment}
+

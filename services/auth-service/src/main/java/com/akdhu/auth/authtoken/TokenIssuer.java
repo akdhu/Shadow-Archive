@@ -2,7 +2,7 @@ package com.akdhu.auth.authtoken;
 
 import com.akdhu.auth.constant.Constants;
 import com.akdhu.auth.openfeign.secretpass.SecretPassFeignClient;
-import com.akdhu.auth.util.Result;
+import com.akdhu.mvc.util.Result;
 import feign.FeignException;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;

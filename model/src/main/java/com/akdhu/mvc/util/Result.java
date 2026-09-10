@@ -1,8 +1,7 @@
-package com.akdhu.auth.util;
+package com.akdhu.mvc.util;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.Getter;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 
