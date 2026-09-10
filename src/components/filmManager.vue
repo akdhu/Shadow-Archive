@@ -55,7 +55,7 @@
                 </el-form-item>
                 <el-form-item label="售票数量">
                  <el-input-number
-                    v-model="filmForm.ticketCount"ss                    
+                    v-model="filmForm.ticketCount"                  
                     :min="0"
                     :step="1"
                     class="film-input ticket-input"
@@ -80,7 +80,7 @@
           </div>
         </el-dialog>
       </el-col>
-
+      <!-- 影片卡片 -->
       <el-col
         :span="4"
         v-for="(film, index) in filmList"
@@ -103,32 +103,47 @@
         </el-card>
       </el-col>
     </el-row>
+    <!-- 分页 -->
+    <pages :pageProp="pageData" @page-change="handleCurrentChange"/>
   </div>
 </template>
 
 <script>
+import pages from "@/components/pages.vue";
 import sendRequest from "@/router/request";
 export default {
   created() {
     sendRequest
       .get("film/getFilmList", {
         params: {
-          page: this.page,
+          page: 0,
         },
       })
       .then((res) => {
         console.log(res);
         this.filmList = res.data.content;
-        console.log(this.filmList);
+        this.pageData.pageable = res.data.pageable;
+        this.pageData.totalElements = res.data.totalElements;
+        this.pageData.totalPages = res.data.totalPages;
+        console.log(this.pageData);
       })
       .catch((err) => {
         console.log(err);
       });
   },
+
+  components:{
+    pages,
+  },
+
   data() {
     return {
-      page: 1,
       filmList: [],
+      pageData: {
+        pageable:{},
+        totalElements:0,
+        totalPages:0,
+      },
       dialogFormVisible: false,
       filmForm: {
         coverUrl: "",
@@ -170,6 +185,11 @@ export default {
       // TODO: 调用接口上传影片
       this.dialogFormVisible = false;
     },
+    handleCurrentChange(newPage){
+      // TODO 子组件触发分页事件时，更新当前页码并发送请求
+      console.log('父组件')
+      console.log(newPage);
+    }
   },
 };
 </script>

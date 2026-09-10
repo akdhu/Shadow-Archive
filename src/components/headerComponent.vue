@@ -11,9 +11,7 @@
     >
       <el-menu-item index="1">首页</el-menu-item>
 
-      <el-menu-item 
-      id="searchItem"
-      index="2">
+      <el-menu-item id="searchItem" index="2">
         <el-autocomplete
           v-model="searchInput"
           :trigger-on-focus="false"
@@ -21,14 +19,11 @@
           placeholder="输入片名搜索"
           :select-when-unmatch="true"
           @keyup.enter.native="handleSearch"
-          
         >
-
-        <template slot="suffix">
-        <i class="el-icon-search el-input__icon" @click="handleSearch" ></i>
-        </template>
-
-      </el-autocomplete>
+          <template slot="suffix">
+            <i class="el-icon-search el-input__icon" @click="handleSearch"></i>
+          </template>
+        </el-autocomplete>
       </el-menu-item>
 
       <el-submenu index="3" v-if="authRole">
@@ -36,22 +31,18 @@
         <el-menu-item index="3-1">影片管理</el-menu-item>
       </el-submenu>
 
-  
-      <el-menu-item id="login" index="4" v-if="!loggedIn">
-        登录
-      </el-menu-item>
+      <el-menu-item id="login" index="4" v-if="!loggedIn"> 登录 </el-menu-item>
 
       <el-submenu id="login" index="4" v-else>
         <template slot="title">{{ userName }}</template>
         <el-menu-item index="4-1">退出登录</el-menu-item>
-      </el-submenu>  
-
+      </el-submenu>
     </el-menu>
   </div>
 </template>
 
 <script>
-import sendRequest from '@/router/request';
+import sendRequest from "@/router/request";
 
 export default {
   name: "Header",
@@ -62,25 +53,24 @@ export default {
 
       // 搜索
       searchInput: "",
-      menu : [],
+      menu: [],
     };
   },
   computed: {
-    authRole(){
-      
-      return this.$authStore.role === '1'
+    authRole() {
+      return this.$authStore.role === "1";
     },
-    loggedIn(){
-      return this.$authStore.isLoggedIn
+    loggedIn() {
+      return this.$authStore.isLoggedIn;
     },
-    userName(){
-      return this.$authStore.userName
-    }
+    userName() {
+      return this.$authStore.userName;
+    },
   },
   methods: {
     handleSelect(key) {
-      if(key === "4-1" && this.loggedIn){
-        this.$authStore.logOut()
+      if (key === "4-1" && this.loggedIn) {
+        this.$authStore.logOut();
         return;
       }
       var routeMap = {
@@ -90,35 +80,40 @@ export default {
       };
       this.$router.push(routeMap[key]).catch(() => {});
     },
-    querySearch(queryString, callback) {
 
-      var result = queryString ? this.searchState(queryString)  : localStorage.getItem("searchHistory") ;
-      console.log(result);
-      clearTimeout(this.timeout);
-      this.timeout = setTimeout(() => {
-        callback(result);
-      }, 3000 * Math.random());
+    querySearch(queryString, callback) {
+      if (queryString) {
+        this.searchState(queryString, callback);
+      } else {
+        callback(["请输入内容"]);
+      }
     },
-    searchState(queryString) {
+    searchState(queryString, callback) {
       console.log("搜索关键字：" + queryString);
-      const keyword =[]
-      // ES查询返回关键字
-      sendRequest("/film/filmKeyWord",{
-        params:{
+            // ES查询返回关键字
+      sendRequest("/film/filmKeyWord", {
+        params: {
           keyWord: queryString,
-        }
-      }).then(res => {
-        console.log(res);
+        },
       })
-      
-      return [{value: "数据查出来了"}]
+        .then((res) => {
+          console.log(res);
+          const suggestions = res.data.map(item =>({
+            value: item.filmName,
+          }));
+          console.log(suggestions);
+          callback(suggestions);
+        })
+        .catch(() => {});
+
+    
     },
     handleSearch(item) {
-      // 后端ES查询返回电影详情
+      // TODO 路由到搜索结果页
+      // TODO 传递关键字电影相关信息
       console.log("搜索结果：" + item);
       console.log(item);
     },
-
   },
 };
 </script>
@@ -139,11 +134,11 @@ export default {
 }
 
 /* 搜索输入框 */
-::v-deep .el-input__inner{
+::v-deep .el-input__inner {
   background-color: #000000;
 }
 
-::v-deep .el-input__inner:focus{
+::v-deep .el-input__inner:focus {
   border: 1px solid #ff5640;
 }
 

@@ -30,6 +30,7 @@ import {
   Select,
   Option,
   InputNumber,
+  Pagination
 } from 'element-ui';
 import authStore from './authStore.js'
 
@@ -59,6 +60,7 @@ Vue.use(Upload);
 Vue.use(Select);
 Vue.use(Option);
 Vue.use(InputNumber);
+Vue.use(Pagination);
 
 Vue.config.productionTip = false
 
