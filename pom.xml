@@ -34,6 +34,7 @@
         <JBCrypt.version>0.4</JBCrypt.version>
         <mysql-connect.versio>9.7.0</mysql-connect.versio>
         <common-pppl.version>2.11.1</common-pppl.version>
+        <spring-integration-smb.version>7.1.1</spring-integration-smb.version>
     </properties>
 
 
@@ -50,6 +51,13 @@
                 <artifactId>spring-cloud-dependencies</artifactId>
                 <version>${spring-cloud.version}</version>
                 <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework.integration</groupId>
+                <artifactId>spring-integration-smb</artifactId>
+                <version>${spring-integration-smb.version}</version>
                 <scope>import</scope>
             </dependency>
 
