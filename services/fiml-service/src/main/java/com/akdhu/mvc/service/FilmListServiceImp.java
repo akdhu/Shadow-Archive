@@ -1,6 +1,7 @@
 package com.akdhu.mvc.service;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.akdhu.mvc.dao.database.DBFilmMapper;
 import com.akdhu.mvc.dao.elasticsearch.ESFilmMapper;
 import com.akdhu.mvc.model.ClientFilmFormDTO;
 import com.akdhu.mvc.model.DBMovieDTO;
@@ -13,9 +14,13 @@ import org.springframework.data.domain.Sort;
 import org.springframework.integration.smb.session.SmbSession;
 import org.springframework.integration.smb.session.SmbSessionFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 @Service
@@ -23,35 +28,70 @@ public class FilmListServiceImp implements FilmListService{
 
 
     @Resource
-    ESFilmMapper esFilmMapper;
+    private ESFilmMapper esFilmMapper;
 
     @Resource
-    SmbSessionFactory smbFactory;
+    private SmbSessionFactory smbFactory;
+
+    @Resource
+    private DBFilmMapper dbFilmMapper;
+
 
     private static final String COVER_IMG_PATH = "CoverImg";
 
     @Value("${file-listService.file-service-path}")
-    private static final String FILES_SERVICE_URL = null;
+    private String filesServicePath = null;
+
+    public static final long BEGIN_TIMESTAMP =1787678315L;
+
+    public static final int MOVE_BIT = 32;
 
     @Override
     public Page<ESFilmDTO> getFilmList(int page) {
-        Sort sort = Sort.by(Sort.Direction.DESC, "db_id");
-        PageRequest pageRequest = PageRequest.of(page, 10,sort);
+
+        PageRequest pageRequest = PageRequest.of(page, 10);
         return esFilmMapper.findAll(pageRequest);
     }
 
+    @Transactional(rollbackFor = RuntimeException.class)
     @Override
     public void addFilm(ClientFilmFormDTO filmForm) {
-        System.out.println("执行文件上传");
+
         // 生成唯一文件名
         MultipartFile coverFile = filmForm.getCoverFile();
         String coverURL = uploadFile(coverFile);
 
-        // TODO 将影片详情写入数据库
+        //  将影片详情写入数据库
+
         DBMovieDTO dbMovieDTO = BeanUtil.copyProperties(filmForm, DBMovieDTO.class,"coverFile");
-        // TODO 建立ES查询文档
+        dbMovieDTO.setCoverUrl(coverURL);
+        dbFilmMapper.insert(dbMovieDTO);
+
+        // 建立ES查询文档
+
+        Long dbId = dbMovieDTO.getId();
+        System.out.println(dbId);
+        ESFilmDTO esFilmDTO = BeanUtil.copyProperties(dbMovieDTO, ESFilmDTO.class,"id");
+        // 生成ID
+        esFilmDTO.setId(
+                createUniESId()
+        );
+
+        esFilmDTO.setDbId(dbId);
 
 
+
+        esFilmMapper.save(esFilmDTO);
+
+
+    }
+
+    public Long createUniESId(){
+        LocalDateTime now = LocalDateTime.now();
+        long epoch = now.toEpochSecond(ZoneOffset.UTC);
+        now.format(DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss"));
+
+        return epoch - BEGIN_TIMESTAMP;
     }
 
     private String uploadFile(MultipartFile coverFile) {
@@ -67,6 +107,6 @@ public class FilmListServiceImp implements FilmListService{
             throw new RuntimeException(e);
         }
         // TODO  FILES_SERVICE_URL 可能为空
-        return FILES_SERVICE_URL+newFileName;
+        return filesServicePath+newFileName;
     }
 }
