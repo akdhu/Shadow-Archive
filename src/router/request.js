@@ -4,15 +4,13 @@ import { Message } from "element-ui";
 
 var sendRequest = axios.create({
     baseURL: '/api',
-    timeout: 3000
+    timeout: 10000
 });
 
 sendRequest.interceptors.request.use((config) => {
     
     var accessToken = localStorage.getItem("accessToken");
     var refreshToken = localStorage.getItem("refreshToken");
-
-    config.headers['Content-Type'] = 'application/json';
     
     if (accessToken) {
         config.headers['Authorization'] = accessToken;

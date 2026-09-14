@@ -26,7 +26,7 @@ const router = new VueRouter({
         {
           name: 'FilmManager',
           path: '/filmManagement',
-          component: () => import('../components/filmManager.vue'),
+          component: () => import('../components/filmList.vue'),
           meta: { requiresAuth: true },
         }
       ],

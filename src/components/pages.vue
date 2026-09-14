@@ -4,9 +4,9 @@
       :page-size="pageSize"
       :pager-count="11"
       :current-page="currentPage"
-      :hide-on-single-page="false"
+      :hide-on-single-page="true"
       layout="prev,total, pager, next"
-      :total="11"
+      :total="totalElement"
       @current-change="handleCurrentChange"
     >
     </el-pagination>
