@@ -43,7 +43,8 @@ export default Vue.observable({
         this.token = accessToken
         this.isLoggedIn = true
         localStorage.setItem('accessToken',accessToken)
-        localStorage.setItem('refreshToken',refreshToken)    },
+        localStorage.setItem('refreshToken',refreshToken)    
+    },
 
     logOut(){
         this.token=null
@@ -53,6 +54,6 @@ export default Vue.observable({
         localStorage.removeItem('refreshToken')
         localStorage.removeItem('uRole')
         location.reload()
-        // this.$router.push({name: Index});
+        
     }
 });

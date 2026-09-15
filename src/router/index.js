@@ -21,12 +21,12 @@ const router = new VueRouter({
         {
           name: 'Home',
           path: '/',
-          component: () => import('../components/home.vue'),
+          component: () => import('../routeComponents/home.vue'),
         },
         {
           name: 'FilmManager',
           path: '/filmManagement',
-          component: () => import('../components/filmList.vue'),
+          component: () => import('../routeComponents/filmManager.vue'),
           meta: { requiresAuth: true },
         }
       ],

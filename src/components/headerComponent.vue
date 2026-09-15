@@ -99,12 +99,17 @@ export default {
         .then((res) => {
           console.log(res);
           const suggestions = res.data.map(item =>({
-            value: item.filmName,
+            value: item.title,
           }));
+        
           console.log(suggestions);
           callback(suggestions);
         })
-        .catch(() => {});
+        .catch((err) => {
+          if(err.response.status === 500){
+            this.$message.error("掘地三尺，此地无银")
+          }
+        });
 
     
     },

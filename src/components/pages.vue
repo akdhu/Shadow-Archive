@@ -4,7 +4,7 @@
       :page-size="pageSize"
       :pager-count="11"
       :current-page="currentPage"
-      :hide-on-single-page="true"
+      :hide-on-single-page="false"
       layout="prev,total, pager, next"
       :total="totalElement"
       @current-change="handleCurrentChange"
@@ -38,11 +38,12 @@ export default {
       return this.pageProp.totalElements;
     },
     currentPage() {
-      return this.pageProp.pageable.pageNumber;
+      return this.pageProp.pageable.pageNumber===null ? 1 : this.pageProp.pageable.pageNumber + 1;
     },
   },
   methods: {
     handleCurrentChange(newPage){
+      console.log(newPage);
         this.$emit("page-change", newPage);
     },
 

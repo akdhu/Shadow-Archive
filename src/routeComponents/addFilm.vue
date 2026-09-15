@@ -166,7 +166,7 @@
               class="film-input num-input"
               controls-position="right"
             ></el-input-number>
-            <div class="field-hint">0 表示不限量</div>
+            <!-- <div class="field-hint">0 表示不限量</div> -->
           </el-col>
         </el-row>
 
@@ -315,7 +315,7 @@ export default {
 </script>
 
 <style scoped>
-/* ===== 表单字段标签 ===== */
+/* ===== 表单字段 ===== */
 .field-label {
   color: #ffffff;
   font-size: 14px;
@@ -323,7 +323,7 @@ export default {
   line-height: 1;
 }
 
-/*============ 封面区域 ============ */
+/*============ 封面 ============ */
 .cover-wrapper {
   display: flex;
   flex-direction: column;
@@ -335,13 +335,13 @@ export default {
   flex-direction: column;
 }
 
-/* 数量提示文字 */
-.field-hint {
+/* ==========数量提示============== */
+/* .field-hint {
   color: #888888;
   font-size: 12px;
   margin-top: 6px;
   line-height: 1;
-}
+} */
 
 /*============ 简介区域 ============ */
 .desc-section {
@@ -349,7 +349,6 @@ export default {
 }
 
 .addFilmCard {
-  aspect-ratio: 4 / 5;
   width: 100%;
   aspect-ratio: 4 / 5;
   display: flex;

@@ -1,16 +1,15 @@
 <template>
   <div style="background-color: #000000">
-    <el-row>
-      <el-col :span="4" offset="0">
-        <addFilm ref="addFilmRef" :show-add-btn="true" />
-      </el-col>
+    <div class="film-grid">
+      <div class="film-grid-item" v-if="showAddFilm">
+        <addFilm ref="addFilmRef" :show-add-btn="showAddFilm" />
+      </div>
 
       <!-- 影片卡片 -->
-      <el-col
-        :span="4"
-        v-for="(film, index) in filmList"
+      <div
+        class="film-grid-item"
+        v-for="film in filmList"
         :key="film.id"
-        :offset="index > 0 ? 2 : 0"
       >
         <el-card
           @click.native="handleCardClick(film.dbId)"
@@ -18,16 +17,13 @@
           shadow="hover"
           :body-style="{ padding: '0px' }"
         >
-          <img
-            :src="film.coverUrl"
-            class="image"
-          />
+          <img :src="film.cover_url" class="image" />
           <div class="filmTitle">
             <span>{{ film.title }}</span>
           </div>
         </el-card>
-      </el-col>
-    </el-row>
+      </div>
+    </div>
     <el-empty v-if="filmList.length === 0" description="暂无影片" />
     <!-- 分页 -->
     <pages :pageProp="pageData" @page-change="handleCurrentChange" />
@@ -36,16 +32,23 @@
 
 <script>
 import pages from "@/components/pages.vue";
-import addFilm from "@/components/addFilm.vue";
+import addFilm from "@/routeComponents/addFilm.vue";
 import sendRequest from "@/router/request";
 export default {
   created() {
-    this.getFilmList(0);
+    this.getFilmList(1);
   },
 
   components: {
     pages,
     addFilm,
+  },
+
+  props:{
+    showAddFilm:{
+      type:Boolean,
+      default:false
+    }
   },
 
   data() {
@@ -66,7 +69,6 @@ export default {
   methods: {
     emptyAddFilm() {
       this.$refs.addFilmRef.showDialog();
-
     },
     getFilmList(page) {
       sendRequest
@@ -78,6 +80,7 @@ export default {
         .then((res) => {
           console.log(res);
           this.filmList = res.data.content;
+          console.log(this.filmList);
           this.pageData.pageable = res.data.pageable;
           this.pageData.totalElements = res.data.totalElements;
           this.pageData.totalPages = res.data.totalPages;
@@ -129,7 +132,10 @@ export default {
 
 .image {
   width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
   display: block;
+  object-fit: cover;
 }
 
 .clearfix:before,
@@ -141,10 +147,23 @@ export default {
 .clearfix:after {
   clear: both;
 }
+.film-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.film-grid-item {
+  flex: 0 0 calc((100% - 16px * 5) / 6);
+  min-width: 0;
+}
+
 ::v-deep .el-card {
-  background-color: #000000; /* 背景改为黑色 */
-  /* box-shadow: 5px 0 15px 2px #ff5640b1; 外发光阴影 */
-  border: 1px solid #ff5640b1; /* 边框同色 */
+  background-color: #000000;
+  border: 1px solid #ff5640b1;
+}
+::v-deep .el-card:hover {
+  box-shadow: 5px 0 15px 2px #ff5640b1;
 }
 
 .filmTitle {

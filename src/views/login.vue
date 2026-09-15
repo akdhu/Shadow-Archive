@@ -99,7 +99,7 @@ export default {
             (resp)=>{
               this.$authStore.login(resp.data.accessToken,resp.data.refreshToken)
               
-              this.$router.push({ name: "Index" });
+              this.$router.push({ name: "Home" });
             }).catch(()=>{});
         }
       })
