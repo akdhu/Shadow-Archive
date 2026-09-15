@@ -48,7 +48,7 @@ public class FilmListServiceImp implements FilmListService{
 
     @Override
     public Page<ESFilmDTO> getFilmList(int page) {
-
+        page -= 1;
         PageRequest pageRequest = PageRequest.of(page, 10);
         return esFilmMapper.findAll(pageRequest);
     }
@@ -57,12 +57,12 @@ public class FilmListServiceImp implements FilmListService{
     @Override
     public void addFilm(ClientFilmFormDTO filmForm) {
 
-        // 生成唯一文件名
+        // 上传文件服务器
         MultipartFile coverFile = filmForm.getCoverFile();
         String coverURL = uploadFile(coverFile);
 
         //  将影片详情写入数据库
-
+        // TODO 给数据库Title添加唯一索引
         DBMovieDTO dbMovieDTO = BeanUtil.copyProperties(filmForm, DBMovieDTO.class,"coverFile");
         dbMovieDTO.setCoverUrl(coverURL);
         dbFilmMapper.insert(dbMovieDTO);
@@ -70,7 +70,6 @@ public class FilmListServiceImp implements FilmListService{
         // 建立ES查询文档
 
         Long dbId = dbMovieDTO.getId();
-        System.out.println(dbId);
         ESFilmDTO esFilmDTO = BeanUtil.copyProperties(dbMovieDTO, ESFilmDTO.class,"id");
         // 生成ID
         esFilmDTO.setId(
@@ -95,6 +94,7 @@ public class FilmListServiceImp implements FilmListService{
     }
 
     private String uploadFile(MultipartFile coverFile) {
+        // 生成唯一文件名
         String originalName = coverFile.getOriginalFilename();
         String sufix =originalName.substring(originalName.lastIndexOf("."));
         String newFileName = UUID.randomUUID() + sufix;
@@ -104,7 +104,7 @@ public class FilmListServiceImp implements FilmListService{
             String path = COVER_IMG_PATH+"/"+newFileName;
             session.write(coverFile.getBytes(),path);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("文件上传失败", e);
         }
         // TODO  FILES_SERVICE_URL 可能为空
         return filesServicePath+newFileName;

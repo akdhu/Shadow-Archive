@@ -19,5 +19,6 @@ public class ClientFilmFormDTO {
     private Integer releaseYear;
     private Integer duration;
     private String language;
+    private String region;
 
 }

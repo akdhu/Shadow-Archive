@@ -21,12 +21,14 @@ public class FiilmListController {
         if(page < 0){
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
+
         Page<ESFilmDTO> filmList = filmListService.getFilmList(page);
         return ResponseEntity.status(HttpStatus.OK).body(filmList);
     }
 
     @PostMapping("/addFilm")
     public String addFilm(ClientFilmFormDTO filmForm){
+        System.out.println(filmForm.toString());
         filmListService.addFilm(filmForm);
         return "ok";
     }

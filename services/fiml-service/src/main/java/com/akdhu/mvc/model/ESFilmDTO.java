@@ -2,30 +2,35 @@ package com.akdhu.mvc.model;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.elasticsearch.annotations.Document;
+import org.springframework.data.elasticsearch.annotations.Dynamic;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
 
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-@Document(indexName = "film_list")
+@Document(indexName = "film_list",dynamic = Dynamic.STRICT)
 @Data
 public class ESFilmDTO {
     @Id
     private Long id;
 
-    @Field(type = FieldType.Text,name = "film_name")
+    @Field(type = FieldType.Text)
     private String title;
 
+    @JsonProperty("original_title")
     @Field(type = FieldType.Text,name = "original_title")
     private  String originalTitle;
 
+    @JsonProperty("db_id")
     @Field(type = FieldType.Long,index = false,name = "db_id")
     private Long dbId;
 
+    @JsonProperty("cover_url")
     @Field(type = FieldType.Keyword,index = false,name = "cover_url")
     private String coverUrl;
 
@@ -41,6 +46,7 @@ public class ESFilmDTO {
     @Field(type = FieldType.Keyword)
     private List<String> genres;
 
+    @JsonProperty("release_year")
     @Field(type = FieldType.Integer,name = "release_year")
     private Integer releaseYear;
 

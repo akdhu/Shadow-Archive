@@ -3,6 +3,7 @@ package com.akdhu.mvc.controller;
 
 import com.akdhu.mvc.model.ESFilmDTO;
 import com.akdhu.mvc.service.SearchKeyWord;
+import com.akdhu.mvc.util.Result;
 import jakarta.annotation.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

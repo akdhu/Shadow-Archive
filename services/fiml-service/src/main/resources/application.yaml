@@ -27,4 +27,4 @@ smb:
   username: FileServiceUser
   password: 123456
 file-listService:
-  file-service-path: 127.0.0.1:8085/Files/CoverImg/
+  file-service-path: http://127.0.0.1:8085/Files/CoverImg/
