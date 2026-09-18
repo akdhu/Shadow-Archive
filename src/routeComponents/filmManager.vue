@@ -1,5 +1,5 @@
 <template>
-  <film-list :showAddFilm="true" />
+  <film-list :show-add-film="true" />
 </template>
 
 <script>

@@ -36,7 +36,7 @@ import addFilm from "@/routeComponents/addFilm.vue";
 import sendRequest from "@/router/request";
 export default {
   created() {
-    this.getFilmList(1);
+    this.loadFilms(1);
   },
 
   components: {
@@ -48,6 +48,16 @@ export default {
     showAddFilm:{
       type:Boolean,
       default:false
+    }
+  },
+  watch:{
+    '$route.query.q':{
+      immediate: true,
+      handler(newVal, oldVal){
+        if(newVal !== oldVal){
+          this.loadFilms(1);
+        }
+      }
     }
   },
 
@@ -70,6 +80,11 @@ export default {
     emptyAddFilm() {
       this.$refs.addFilmRef.showDialog();
     },
+    loadFilms(page){
+      const keyWord = this.$route.query.q;
+      keyWord ? this.searchFilms(page, keyWord) : this.getFilmList(page);
+
+    },
     getFilmList(page) {
       sendRequest
         .get("film/getFilmList", {
@@ -89,6 +104,21 @@ export default {
         .catch((err) => {
           console.log(err);
         });
+    },
+    searchFilms(page, keyWord){
+      console.log(keyWord);
+      sendRequest.get(
+        '/film/searchFilms',{
+          params:{
+            page: page,
+            q: keyWord,
+          }
+        }
+      ).then(
+        res => {
+          console.log(res);
+        }
+      ).catch(()=>{});
     },
     handleCardClick(dbId) {
       console.log("点击了卡片");

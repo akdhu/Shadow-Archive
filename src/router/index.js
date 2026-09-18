@@ -28,6 +28,11 @@ const router = new VueRouter({
           path: '/filmManagement',
           component: () => import('../routeComponents/filmManager.vue'),
           meta: { requiresAuth: true },
+        },
+        {
+          name: 'SearchAll',
+          path: '/searchAll',
+          component:()=> import('../routeComponents/filmList.vue'),
         }
       ],
       meta: { requiresAuth: false },

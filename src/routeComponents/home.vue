@@ -1,11 +1,14 @@
 <template>
-  <filmList :showAddFilm="false" />
+  <filmList :show-add-film="false" />
 </template>
 
 <script>
 import filmList from '@/routeComponents/filmList.vue'
 export default {
-  components:{filmList}
+  components:{filmList},
+  created(){
+    console.log("home created");
+  }
 }
 </script>
 

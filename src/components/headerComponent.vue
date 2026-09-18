@@ -19,6 +19,7 @@
           placeholder="输入片名搜索"
           :select-when-unmatch="true"
           @keyup.enter.native="handleSearch"
+          @select="handleSearch"
         >
           <template slot="suffix">
             <i class="el-icon-search el-input__icon" @click="handleSearch"></i>
@@ -101,7 +102,6 @@ export default {
           const suggestions = res.data.map(item =>({
             value: item.title,
           }));
-        
           console.log(suggestions);
           callback(suggestions);
         })
@@ -113,11 +113,18 @@ export default {
 
     
     },
-    handleSearch(item) {
-      // TODO 路由到搜索结果页
-      // TODO 传递关键字电影相关信息
-      console.log("搜索结果：" + item);
-      console.log(item);
+    handleSearch() {
+      console.log("搜索结果：" + this.searchInput);
+      if(this.searchInput.trim()){
+        this.$router.push(
+          {
+            name: "SearchAll",
+            query:{
+              q: this.searchInput,
+            }
+          }
+        ).catch(() => {});
+      }
     },
   },
 };
