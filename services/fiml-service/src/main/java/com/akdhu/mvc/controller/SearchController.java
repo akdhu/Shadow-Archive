@@ -1,12 +1,12 @@
 package com.akdhu.mvc.controller;
 
 
-import com.akdhu.mvc.model.ESFilmDTO;
+import com.akdhu.mvc.model.ESSearchResultDTO;
 import com.akdhu.mvc.model.ESSuggestionDTO;
 import com.akdhu.mvc.service.SearchKeyWord;
-import com.akdhu.mvc.util.Result;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.annotation.Resource;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,10 +22,17 @@ public class SearchController {
 
     @GetMapping("/filmKeyWord")
     public ResponseEntity<List<ESSuggestionDTO>> filmKeyWord(@RequestParam(value = "keyWord") String keyWord) throws JsonProcessingException {
-        List<ESSuggestionDTO> filmList = searchKeyWord.searchFilm(keyWord);
+        List<ESSuggestionDTO> filmList = searchKeyWord.suggestionTitle(keyWord);
         if (filmList.isEmpty()){
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
         return ResponseEntity.status(HttpStatus.OK).body(filmList);
+    }
+
+    @GetMapping("/searchFilms")
+    public ResponseEntity<Page<ESSearchResultDTO>> searchResult(@RequestParam("q") String keyWord, @RequestParam("page") int page) throws JsonProcessingException {
+        System.out.println("searchResult");
+        Page<ESSearchResultDTO> searchResult = searchKeyWord.searchResult(keyWord, page);
+        return ResponseEntity.status(HttpStatus.OK).body(searchResult);
     }
 }

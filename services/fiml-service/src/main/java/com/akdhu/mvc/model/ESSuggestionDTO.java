@@ -14,8 +14,4 @@ import org.springframework.data.elasticsearch.annotations.FieldType;
 public class ESSuggestionDTO {
     @Field(type = FieldType.Text)
     private String title;
-
-    @JsonProperty("original_title")
-    @Field(type = FieldType.Text,name = "original_title")
-    private  String originalTitle;
 }

@@ -11,6 +11,7 @@ import org.springframework.integration.smb.session.SmbSessionFactory;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -45,4 +46,5 @@ class SmbTest {
         }
 
     }
+
 }
