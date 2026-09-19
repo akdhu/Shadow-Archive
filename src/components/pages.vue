@@ -32,7 +32,7 @@ export default {
   },
   computed: {
     pageSize() {
-      return this.pageProp.pageSize;
+      return this.pageProp.pageable.pageSize;
     },
     totalElement() {
       return this.pageProp.totalElements;
@@ -43,7 +43,6 @@ export default {
   },
   methods: {
     handleCurrentChange(newPage){
-      console.log(newPage);
         this.$emit("page-change", newPage);
     },
 

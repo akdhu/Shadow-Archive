@@ -6,11 +6,7 @@
       </div>
 
       <!-- 影片卡片 -->
-      <div
-        class="film-grid-item"
-        v-for="film in filmList"
-        :key="film.id"
-      >
+      <div class="film-grid-item" v-for="film in filmList" :key="film.id">
         <el-card
           @click.native="handleCardClick(film.dbId)"
           style="cursor: pointer"
@@ -44,21 +40,21 @@ export default {
     addFilm,
   },
 
-  props:{
-    showAddFilm:{
-      type:Boolean,
-      default:false
-    }
+  props: {
+    showAddFilm: {
+      type: Boolean,
+      default: false,
+    },
   },
-  watch:{
-    '$route.query.q':{
+  watch: {
+    "$route.query.q": {
       immediate: true,
-      handler(newVal, oldVal){
-        if(newVal !== oldVal){
+      handler(newVal, oldVal) {
+        if (newVal !== oldVal) {
           this.loadFilms(1);
         }
-      }
-    }
+      },
+    },
   },
 
   data() {
@@ -80,10 +76,9 @@ export default {
     emptyAddFilm() {
       this.$refs.addFilmRef.showDialog();
     },
-    loadFilms(page){
+    loadFilms(page) {
       const keyWord = this.$route.query.q;
       keyWord ? this.searchFilms(page, keyWord) : this.getFilmList(page);
-
     },
     getFilmList(page) {
       sendRequest
@@ -93,32 +88,33 @@ export default {
           },
         })
         .then((res) => {
-          console.log(res);
-          this.filmList = res.data.content;
-          console.log(this.filmList);
-          this.pageData.pageable = res.data.pageable;
-          this.pageData.totalElements = res.data.totalElements;
-          this.pageData.totalPages = res.data.totalPages;
-          console.log(this.pageData);
+          this.pageable(res.data);
         })
         .catch((err) => {
           console.log(err);
         });
     },
-    searchFilms(page, keyWord){
+    searchFilms(page, keyWord) {
       console.log(keyWord);
-      sendRequest.get(
-        '/film/searchFilms',{
-          params:{
+      sendRequest
+        .get("/film/searchFilms", {
+          params: {
             page: page,
             q: keyWord,
-          }
-        }
-      ).then(
-        res => {
-          console.log(res);
-        }
-      ).catch(()=>{});
+          },
+        })
+        .then((res) => {
+          this.pageable(res.data);
+        })
+        .catch(() => {});
+    },
+    pageable(data) {
+      this.filmList = data.content;
+      console.log(this.filmList);
+      this.pageData.pageable = data.pageable;
+      this.pageData.totalElements = data.totalElements;
+      this.pageData.totalPages = data.totalPages;
+      console.log(this.pageData);
     },
     handleCardClick(dbId) {
       console.log("点击了卡片");
@@ -127,8 +123,10 @@ export default {
     handleAddFilm() {},
 
     handleCurrentChange(newPage) {
+      console.log("分页改变了");
+      console.log(this.$route.query.q);
       // TODO 子组件触发分页事件时，更新当前页码并发送请求
-      this.getFilmList(newPage);
+      this.loadFilms(newPage);
     },
   },
 };
