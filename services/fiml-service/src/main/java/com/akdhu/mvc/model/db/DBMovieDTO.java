@@ -1,4 +1,4 @@
-package com.akdhu.mvc.model;
+package com.akdhu.mvc.model.db;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -50,9 +50,6 @@ public class DBMovieDTO {
 
     /** 时长（分钟） */
     private Integer duration;
-
-    /** 评分（0-10） */
-    private Double rating;
 
     /** 语言 */
     private String language;

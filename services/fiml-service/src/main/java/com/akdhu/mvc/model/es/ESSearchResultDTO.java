@@ -1,17 +1,25 @@
-package com.akdhu.mvc.model;
+package com.akdhu.mvc.model.es;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
+import org.springframework.data.annotation.Id;
 import org.springframework.data.elasticsearch.annotations.Document;
 import org.springframework.data.elasticsearch.annotations.Dynamic;
 import org.springframework.data.elasticsearch.annotations.Field;
 import org.springframework.data.elasticsearch.annotations.FieldType;
 
-@Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 @Document(indexName = "film_list",dynamic = Dynamic.STRICT)
-public class ESSuggestionDTO {
+@Data
+public class ESSearchResultDTO {
+    @Id
+    private Integer id;
+
     @Field(type = FieldType.Text)
     private String title;
+
+    @JsonProperty("cover_url")
+    @Field(type = FieldType.Text,name = "cover_url")
+    private String coverUrl;
 }

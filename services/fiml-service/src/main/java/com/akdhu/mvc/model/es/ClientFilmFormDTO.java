@@ -1,4 +1,4 @@
-package com.akdhu.mvc.model;
+package com.akdhu.mvc.model.es;
 
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;

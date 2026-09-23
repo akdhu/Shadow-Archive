@@ -1,7 +1,7 @@
 package com.akdhu.mvc.service;
 
-import com.akdhu.mvc.model.ESSearchResultDTO;
-import com.akdhu.mvc.model.ESSuggestionDTO;
+import com.akdhu.mvc.model.es.ESSearchResultDTO;
+import com.akdhu.mvc.model.es.ESSuggestionDTO;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.data.domain.Page;
 

@@ -1,8 +1,7 @@
-package com.akdhu.mvc.model;
+package com.akdhu.mvc.model.es;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import org.springframework.data.annotation.Id;
@@ -57,6 +56,10 @@ public class ESFilmDTO {
     /** 评分（0-10） */
     @Field(type = FieldType.Double)
     private Double rating;
+
+    @JsonProperty("rate_count")
+    @Field(type = FieldType.Long,name = "rate_count")
+    private Long rateCount;
 
     /** 语言 */
     @Field(type = FieldType.Keyword,index = false)

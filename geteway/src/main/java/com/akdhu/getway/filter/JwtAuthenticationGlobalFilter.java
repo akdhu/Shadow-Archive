@@ -44,8 +44,8 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
 
     // 白名单路径
     private static final List<String> WHITE_PATH = List.of(
-            "/api/auth/",
-            "/api/film/"
+            "/api/auth/"
+
     );
 
     @Resource
@@ -56,6 +56,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        System.out.println("请求进入网关");
 
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
@@ -63,8 +64,10 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
         // 判断请求路径是否在白名单里
         boolean isInWhitePath = WHITE_PATH.stream().anyMatch(path::startsWith);
         if (isInWhitePath) {
+            System.out.println("请求在白名单");
             return chain.filter(exchange);
         }
+        System.out.println("请求不在白名单里");
         // 获取请求头携带的Token
         HttpHeaders headers = request.getHeaders();
         String access = headers.getFirst(HttpHeaders.AUTHORIZATION);
@@ -84,6 +87,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
         if (!jwt.verify(signer)) {
             return fail(exchange, HttpStatus.UNAUTHORIZED, "authenticate was fail");
         }
+        System.out.println("签名验证通过");
 
         String payload = jwt.getPayloads().toString();
         boolean json = JSONUtil.isTypeJSON(payload);
@@ -91,16 +95,19 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
             log.error("Token格式错误");
             return fail(exchange, HttpStatus.UNAUTHORIZED, "用户验证失败");
         }
-        System.out.println(payload);
+        System.out.println("载体"+payload);
 
 
         JSONObject jsonObject = JSONUtil.parseObj(payload);
         UserTokenBean userToken = jsonObject.toBean(UserTokenBean.class);
-
+        System.out.println("token信息");
+        System.out.println(userToken.toString());
 
         LocalDateTime parse = LocalDateTime.parse(userToken.getPassTime(), DateTimeFormatter.ofPattern(TIME_PATTERN));
+        System.out.println("token时间"+userToken.getPassTime());
         // 验证access是否过期
         if (LocalDateTime.now().isAfter(parse)) {
+            System.out.println("token过期了");
             // 拿refreshToken去redis找
             String refresh = headers.getFirst("RefreshToken");
 
@@ -118,7 +125,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
 
         }
 
-
+        System.out.println("验证完成");
         return chain.filter(exchange.mutate().build());
     }
 

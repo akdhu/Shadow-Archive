@@ -1,6 +1,6 @@
 package com.akdhu.mvc.dao.database;
 
-import com.akdhu.mvc.model.DBMovieDTO;
+import com.akdhu.mvc.model.db.DBMovieDTO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 

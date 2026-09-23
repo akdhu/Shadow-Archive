@@ -1,8 +1,8 @@
 package com.akdhu.mvc.controller;
 
 
-import com.akdhu.mvc.model.ESSearchResultDTO;
-import com.akdhu.mvc.model.ESSuggestionDTO;
+import com.akdhu.mvc.model.es.ESSearchResultDTO;
+import com.akdhu.mvc.model.es.ESSuggestionDTO;
 import com.akdhu.mvc.service.SearchKeyWord;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.annotation.Resource;

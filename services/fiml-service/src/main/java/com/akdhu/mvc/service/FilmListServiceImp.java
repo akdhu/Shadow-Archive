@@ -3,14 +3,15 @@ package com.akdhu.mvc.service;
 import cn.hutool.core.bean.BeanUtil;
 import com.akdhu.mvc.dao.database.DBFilmMapper;
 import com.akdhu.mvc.dao.elasticsearch.ESFilmMapper;
-import com.akdhu.mvc.model.ClientFilmFormDTO;
-import com.akdhu.mvc.model.DBMovieDTO;
-import com.akdhu.mvc.model.ESFilmDTO;
+import com.akdhu.mvc.model.es.ClientFilmFormDTO;
+import com.akdhu.mvc.model.db.DBMovieDTO;
+import com.akdhu.mvc.model.es.ESFilmDTO;
+import com.akdhu.mvc.model.es.ESSearchResultDTO;
+import com.akdhu.mvc.service.search.paging.ESSearchPaging;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.integration.smb.session.SmbSession;
 import org.springframework.integration.smb.session.SmbSessionFactory;
 import org.springframework.stereotype.Service;
@@ -23,8 +24,12 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
+import static com.akdhu.mvc.constannts.Constant.MATCH_ALL;
+import static com.akdhu.mvc.constannts.Constant.PAGE_SIZE;
+
 @Service
-public class FilmListServiceImp implements FilmListService{
+public class FilmListServiceImp extends ESSearchPaging implements FilmListService{
+
 
 
     @Resource
@@ -47,10 +52,10 @@ public class FilmListServiceImp implements FilmListService{
     public static final int MOVE_BIT = 32;
 
     @Override
-    public Page<ESFilmDTO> getFilmList(int page) {
-        page -= 1;
-        PageRequest pageRequest = PageRequest.of(page, 10);
-        return esFilmMapper.findAll(pageRequest);
+    public Page<ESSearchResultDTO> getFilmList(int page) throws JsonProcessingException {
+        int pageNum = page - 1;
+        int from = pageNum*PAGE_SIZE;
+        return super.doSearchWithPage(null, MATCH_ALL,from,PAGE_SIZE,pageNum, ESSearchResultDTO.class,"id","title","cover_url");
     }
 
     @Transactional(rollbackFor = RuntimeException.class)
@@ -77,6 +82,8 @@ public class FilmListServiceImp implements FilmListService{
         );
 
         esFilmDTO.setDbId(dbId);
+        esFilmDTO.setRating(0.0);
+        esFilmDTO.setRateCount(0L);
 
 
 

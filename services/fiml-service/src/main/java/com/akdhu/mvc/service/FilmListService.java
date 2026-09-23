@@ -1,12 +1,13 @@
 package com.akdhu.mvc.service;
 
-import com.akdhu.mvc.model.ClientFilmFormDTO;
-import com.akdhu.mvc.model.ESFilmDTO;
+import com.akdhu.mvc.model.es.ClientFilmFormDTO;
+import com.akdhu.mvc.model.es.ESSearchResultDTO;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.data.domain.Page;
 
 
 public interface FilmListService {
-    Page<ESFilmDTO> getFilmList(int page);
+    Page<ESSearchResultDTO> getFilmList(int page) throws JsonProcessingException;
 
     void addFilm(ClientFilmFormDTO filmForm);
 }
