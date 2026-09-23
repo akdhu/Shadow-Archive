@@ -37,6 +37,12 @@ const router = new VueRouter({
       ],
       meta: { requiresAuth: false },
     },
+    {
+      name: 'FilmDetail',
+      path: '/filmDetail/:id',
+      component:()=> import('../views/filmDetail.vue'),
+      meta: { requiresAuth: false },
+    }
   ]
 });
 router.beforeEach((to, from, next) => {

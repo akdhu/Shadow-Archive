@@ -8,7 +8,7 @@
       <!-- 影片卡片 -->
       <div class="film-grid-item" v-for="film in filmList" :key="film.id">
         <el-card
-          @click.native="handleCardClick(film.dbId)"
+          @click.native="handleCardClick(film.id)"
           style="cursor: pointer"
           shadow="hover"
           :body-style="{ padding: '0px' }"
@@ -65,6 +65,7 @@ export default {
         totalElements: 0,
         totalPages: 0,
       },
+  
     };
   },
   computed: {
@@ -90,9 +91,7 @@ export default {
         .then((res) => {
           this.pageable(res.data);
         })
-        .catch((err) => {
-          console.log(err);
-        });
+        .catch((err) => {});
     },
     searchFilms(page, keyWord) {
       console.log(keyWord);
@@ -110,21 +109,24 @@ export default {
     },
     pageable(data) {
       this.filmList = data.content;
-      console.log(this.filmList);
       this.pageData.pageable = data.pageable;
       this.pageData.totalElements = data.totalElements;
       this.pageData.totalPages = data.totalPages;
-      console.log(this.pageData);
     },
-    handleCardClick(dbId) {
+    handleCardClick(id) {
       console.log("点击了卡片");
-      console.log(dbId);
+      this.$router.push(
+        {
+          name: 'FilmDetail',
+          params:{
+            id: id
+          }
+        }
+      )
     },
     handleAddFilm() {},
 
     handleCurrentChange(newPage) {
-      console.log("分页改变了");
-      console.log(this.$route.query.q);
       // TODO 子组件触发分页事件时，更新当前页码并发送请求
       this.loadFilms(newPage);
     },
@@ -136,6 +138,7 @@ export default {
 .el-empty {
   background-color: #000000;
 }
+
 .addFilmBtn {
   background-color: #ff5640;
   border-color: #ff5640;

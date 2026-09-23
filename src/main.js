@@ -30,12 +30,16 @@ import {
   Select,
   Option,
   InputNumber,
-  Pagination
+  Pagination,
+  Rate,
+  Loading,
 } from 'element-ui';
 import authStore from './authStore.js'
 
 Vue.use(VueRouter);
+Vue.use(Loading);
 Vue.use(Row);
+Vue.use(Rate);
 Vue.use(Button);
 Vue.use(Form);
 Vue.use(FormItem);

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { Message } from "element-ui";
+import router from "@/router";
 
 
 var sendRequest = axios.create({
@@ -33,7 +34,9 @@ sendRequest.interceptors.response.use(
                     switch(err.response.status){
             case 401:
                 localStorage.removeItem("accessToken");
+                localStorage.removeItem("refreshToken");
                 Message.error("登录过期，请重新登录");
+                router.push({ name: 'Login' });
                 break;
             case 403:
                 Message.error("没有权限访问");

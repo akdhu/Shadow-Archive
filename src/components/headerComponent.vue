@@ -102,7 +102,6 @@ export default {
           const suggestions = res.data.map(item =>({
             value: item.title,
           }));
-          console.log(suggestions);
           callback(suggestions);
         })
         .catch((err) => {
