@@ -28,6 +28,10 @@ export default Vue.observable({
     token: accessToken,
     isLoggedIn: !!accessToken,
 
+    get isLogin(){
+        return this.isLoggedIn;
+    },
+
     get userInfo(){
         return this.token ? parseJwt(this.token) : null
     },
