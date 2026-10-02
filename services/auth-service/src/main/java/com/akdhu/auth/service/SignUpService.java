@@ -1,7 +1,7 @@
 package com.akdhu.auth.service;
 
 import com.akdhu.auth.model.clientdto.ClientUserDTO;
-import com.akdhu.mvc.util.Result;
+import com.akdhu.model.model.util.Result;
 
 
 public interface SignUpService {

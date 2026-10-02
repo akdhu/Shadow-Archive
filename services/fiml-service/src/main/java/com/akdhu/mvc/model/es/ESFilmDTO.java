@@ -26,10 +26,6 @@ public class ESFilmDTO {
     @Field(type = FieldType.Text,name = "original_title")
     private  String originalTitle;
 
-    @JsonProperty("db_id")
-    @Field(type = FieldType.Long,index = false,name = "db_id")
-    private Long dbId;
-
     @JsonProperty("cover_url")
     @Field(type = FieldType.Keyword,index = false,name = "cover_url")
     private String coverUrl;

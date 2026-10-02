@@ -8,6 +8,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +23,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import static com.akdhu.mvc.constannts.Constant.*;
 
+@Slf4j
 public class ESSearchPaging implements SearchPaging{
 
 
@@ -49,7 +51,13 @@ public class ESSearchPaging implements SearchPaging{
         // 去redis找关键字
         // 分页查询时缓存每页数据
         String pageSufix = from > 0 ? from + ":" : "";
-        String keyWordData = stringredisTemplate.opsForValue().get(redisPrefix+pageSufix +lowerCaseKeyWord);
+        String keyWordData = null;
+        try {
+            keyWordData = stringredisTemplate.opsForValue().get(redisPrefix+pageSufix +lowerCaseKeyWord);
+        } catch (NullPointerException e) {
+            // 没有命中缓存
+            System.out.println("没有命中缓存");
+        }
 
         // 匹配上关键字直接返回数据
         if (keyWordData != null){
@@ -57,7 +65,7 @@ public class ESSearchPaging implements SearchPaging{
             // 反序列化json
             return parsePageJson(keyWordData,pageRequest,type);
         }
-        System.out.println("没有命中缓存");
+
         List<Query> queryMatch = queryMatch(lowerCaseKeyWord);
         // 查ES
         SearchResponse<T> searchResult;
@@ -77,6 +85,11 @@ public class ESSearchPaging implements SearchPaging{
                                     ),
                     type
             );
+        } catch (NullPointerException e) {
+            // TODO ES没有查询到数据降级到数据库查询(线程锁)
+            System.out.println("没有查询到ES");
+
+            throw new RuntimeException(e);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

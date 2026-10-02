@@ -1,6 +1,6 @@
 package com.akdhu.getway.dao;
 
-import com.akdhu.mvc.model.databasedto.DBUserDTO;
+import com.akdhu.model.model.databasedto.DBUserDTO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.springframework.stereotype.Repository;
 

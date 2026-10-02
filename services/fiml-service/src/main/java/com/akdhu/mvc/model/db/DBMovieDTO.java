@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import lombok.Data;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 @TableName("movie")
@@ -37,6 +39,7 @@ public class DBMovieDTO {
     private String director;
 
     /** 主演列表（JSON 数组） */
+    // TODO自定义json序列化
     @TableField(value = "actors", typeHandler = JacksonTypeHandler.class)
     private List<String> actors;
 
@@ -47,6 +50,9 @@ public class DBMovieDTO {
     /** 上映年份 */
     @TableField("release_year")
     private Integer releaseYear;
+
+    @TableField("update_time")
+    private LocalDateTime updateTime;
 
     /** 时长（分钟） */
     private Integer duration;

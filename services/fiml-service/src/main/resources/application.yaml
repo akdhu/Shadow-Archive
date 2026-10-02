@@ -1,3 +1,4 @@
+
 spring:
   application:
     name: film-service
@@ -38,3 +39,6 @@ smb:
   password: 123456
 file-listService:
   file-service-path: http://127.0.0.1:8085/Files/CoverImg/
+film:
+  sync:
+    cron: "0 0/2 * * * ?"

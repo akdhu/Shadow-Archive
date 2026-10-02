@@ -1,4 +1,4 @@
-package com.akdhu.mvc.service;
+package com.akdhu.mvc.service.search.getfilm;
 
 import com.akdhu.mvc.dao.elasticsearch.ESFilmMapper;
 import com.akdhu.mvc.model.es.ESFilmDTO;
@@ -30,7 +30,7 @@ public class FilmDetailsImpl implements FilmDetails {
 
     @Override
     public ESFilmDTO getDetails(Long id) {
-        // TODO redis查缓存
+        //  redis查缓存
         String stringDetails = stringRedisTemplate.opsForValue().get(FILM_DETAILS + id);
         if (stringDetails != null) {
             System.out.println("查到缓存");
@@ -48,7 +48,7 @@ public class FilmDetailsImpl implements FilmDetails {
         try {
             filmDTO = detail.get();
         } catch (Exception e) {
-            log.warn("ES查询未找到用户");
+            log.warn("ES查询未找到电影");
         }
 
         // TODO 建立缓存

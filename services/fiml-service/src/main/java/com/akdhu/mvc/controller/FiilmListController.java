@@ -2,7 +2,7 @@ package com.akdhu.mvc.controller;
 
 import com.akdhu.mvc.model.es.ClientFilmFormDTO;
 import com.akdhu.mvc.model.es.ESSearchResultDTO;
-import com.akdhu.mvc.service.FilmListService;
+import com.akdhu.mvc.service.search.getfilm.FilmListService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.annotation.Resource;
 import org.springframework.data.domain.Page;

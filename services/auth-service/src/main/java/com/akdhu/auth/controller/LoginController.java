@@ -3,7 +3,7 @@ package com.akdhu.auth.controller;
 import cn.hutool.core.bean.BeanUtil;
 import com.akdhu.auth.model.clientdto.ClientUserDTO;
 import com.akdhu.auth.service.LoginService;
-import com.akdhu.mvc.util.Result;
+import com.akdhu.model.model.util.Result;
 import jakarta.annotation.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

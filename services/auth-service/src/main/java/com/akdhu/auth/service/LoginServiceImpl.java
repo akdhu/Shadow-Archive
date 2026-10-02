@@ -6,8 +6,8 @@ import com.akdhu.auth.authtoken.TokenIssuer;
 import com.akdhu.auth.constant.Constants;
 import com.akdhu.auth.dao.UserMapper;
 import com.akdhu.auth.model.clientdto.ClientUserDTO;
-import com.akdhu.mvc.util.Result;
-import com.akdhu.mvc.model.databasedto.DBUserDTO;
+import com.akdhu.model.model.util.Result;
+import com.akdhu.model.model.databasedto.DBUserDTO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -68,6 +68,7 @@ public class LoginServiceImpl implements LoginService {
 
         DateTimeFormatter pattern = DateTimeFormatter.ofPattern(Constants.TIME_PATTERN);
         String passTime = LocalDateTime.now().plusHours(1).format(pattern);
+
 
 
         // 载荷

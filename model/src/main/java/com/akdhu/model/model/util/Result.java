@@ -1,4 +1,4 @@
-package com.akdhu.mvc.util;
+package com.akdhu.model.model.util;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

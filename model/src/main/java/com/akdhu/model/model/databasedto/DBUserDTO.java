@@ -1,4 +1,4 @@
-package com.akdhu.mvc.model.databasedto;
+package com.akdhu.model.model.databasedto;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;

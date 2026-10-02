@@ -2,7 +2,7 @@ package com.akdhu.auth.authtoken;
 
 import com.akdhu.auth.constant.Constants;
 import com.akdhu.auth.openfeign.secretpass.SecretPassFeignClient;
-import com.akdhu.mvc.util.Result;
+import com.akdhu.model.model.util.Result;
 import feign.FeignException;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -53,6 +53,6 @@ public class TokenIssuer extends AuthToken{
         HashMap<String, String> tokenMap = new HashMap<>();
         tokenMap.put("accessToken",accessToken);
         tokenMap.put("refreshToken",refreshToken);
-        return Result.ok(tokenMap);
+        return Result.ok(HttpStatus.OK,tokenMap);
     }
 }

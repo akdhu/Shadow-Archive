@@ -1,4 +1,4 @@
-package com.akdhu.mvc.service;
+package com.akdhu.mvc.service.search.getfilm;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.akdhu.mvc.dao.database.DBFilmMapper;
@@ -8,6 +8,7 @@ import com.akdhu.mvc.model.db.DBMovieDTO;
 import com.akdhu.mvc.model.es.ESFilmDTO;
 import com.akdhu.mvc.model.es.ESSearchResultDTO;
 import com.akdhu.mvc.service.search.paging.ESSearchPaging;
+import com.akdhu.mvc.util.ESUniIdUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
@@ -78,10 +79,9 @@ public class FilmListServiceImp extends ESSearchPaging implements FilmListServic
         ESFilmDTO esFilmDTO = BeanUtil.copyProperties(dbMovieDTO, ESFilmDTO.class,"id");
         // 生成ID
         esFilmDTO.setId(
-                createUniESId()
+               dbId
         );
 
-        esFilmDTO.setDbId(dbId);
         esFilmDTO.setRating(0.0);
         esFilmDTO.setRateCount(0L);
 
@@ -90,14 +90,6 @@ public class FilmListServiceImp extends ESSearchPaging implements FilmListServic
         esFilmMapper.save(esFilmDTO);
 
 
-    }
-
-    public Long createUniESId(){
-        LocalDateTime now = LocalDateTime.now();
-        long epoch = now.toEpochSecond(ZoneOffset.UTC);
-        now.format(DateTimeFormatter.ofPattern("yyyy:MM:dd HH:mm:ss"));
-
-        return epoch - BEGIN_TIMESTAMP;
     }
 
     private String uploadFile(MultipartFile coverFile) {
@@ -116,4 +108,5 @@ public class FilmListServiceImp extends ESSearchPaging implements FilmListServic
         // TODO  FILES_SERVICE_URL 可能为空
         return filesServicePath+newFileName;
     }
+
 }

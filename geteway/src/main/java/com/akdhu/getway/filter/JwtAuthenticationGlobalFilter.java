@@ -6,7 +6,6 @@ import cn.hutool.jwt.JWT;
 import cn.hutool.jwt.signers.HMacJWTSigner;
 import com.akdhu.getway.dao.UserMapper;
 import com.akdhu.getway.model.UserTokenBean;
-import com.akdhu.mvc.model.databasedto.DBUserDTO;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,14 +22,14 @@ import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 
-import static com.akdhu.getway.constants.Constants.TIME_PATTERN;
-import static com.akdhu.getway.constants.Constants.USER_TOKEN_PREFIX;
+import static com.akdhu.getway.constants.Constants.*;
+import static com.akdhu.model.model.constants.BusinessCodeConstant.*;
 
 @Component
 @Order(0)
@@ -44,15 +43,11 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
 
     // 白名单路径
     private static final List<String> WHITE_PATH = List.of(
-            "/api/auth/"
+            "/api/auth/",
+            "/api/film"
 
     );
 
-    @Resource
-    StringRedisTemplate stringRedisTemplate;
-
-    @Resource
-    UserMapper userMapper;
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -73,7 +68,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
         String access = headers.getFirst(HttpHeaders.AUTHORIZATION);
         if (access == null) {
             System.out.println("没有请求头");
-            return fail(exchange, HttpStatus.UNAUTHORIZED, "authenticate was fail");
+            return fail(exchange, HttpStatus.UNAUTHORIZED, HAS_NO_HEADER,"没有携带token");
         }
 
         // 验证token
@@ -85,7 +80,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
                 signKey.getBytes()
         );
         if (!jwt.verify(signer)) {
-            return fail(exchange, HttpStatus.UNAUTHORIZED, "authenticate was fail");
+            return fail(exchange, HttpStatus.UNAUTHORIZED, SIGN_VERIFY_ERR,"签名验证错误");
         }
         System.out.println("签名验证通过");
 
@@ -93,7 +88,7 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
         boolean json = JSONUtil.isTypeJSON(payload);
         if (!json) {
             log.error("Token格式错误");
-            return fail(exchange, HttpStatus.UNAUTHORIZED, "用户验证失败");
+            return fail(exchange, HttpStatus.UNAUTHORIZED,TOKEN_VERIFY_ERR, "用户验证失败");
         }
         System.out.println("载体"+payload);
 
@@ -107,22 +102,9 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
         System.out.println("token时间"+userToken.getPassTime());
         // 验证access是否过期
         if (LocalDateTime.now().isAfter(parse)) {
-            System.out.println("token过期了");
-            // 拿refreshToken去redis找
-            String refresh = headers.getFirst("RefreshToken");
-
-            String redisRefresh = stringRedisTemplate.opsForValue().get(USER_TOKEN_PREFIX+userToken.getUserName());
-            if (redisRefresh == null || refresh==null){
-                // redis没有找到登录过期重新登录
-                return fail(exchange, HttpStatus.UNAUTHORIZED, "登录过期请重新登录");
-            }
-            System.out.println(redisRefresh);
-            // 两字符串不一致返回验证失败
-            if (!refresh.equals(redisRefresh)){
-                System.out.println("refresh被篡改");
-                return fail(exchange,HttpStatus.UNAUTHORIZED,"用户验证失败请重新登录");
-            }
-
+            // 返回状态码给前端携带refresh重新请求auth-service
+            System.out.println("token过期");
+            return fail(exchange,HttpStatus.UNAUTHORIZED,TOKEN_OUT_OF_TIME_ERR,"access过期");
         }
 
         System.out.println("验证完成");
@@ -130,15 +112,17 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
     }
 
     @NonNull
-    private static Mono<Void> fail(ServerWebExchange exchange, HttpStatus statuCode, String message) {
-        log.warn(message);
+    private static Mono<Void> fail(ServerWebExchange exchange, HttpStatus statuCode,int businessCode, String message) {
+        log.warn("认证失败：code={},msg={}",businessCode,message);
         ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(statuCode);
         // 设置响应体
         response.getHeaders().add(HttpHeaders.CONTENT_TYPE, "application/json;charset=UTF-8");
-        String key = "{\"" + "msg" + "\"";
-        String val = "\"" + message + "\"}";
-        byte[] bytes = (key + ":" + val).getBytes(StandardCharsets.UTF_8);
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("businessCode",businessCode);
+        map.put("msg",message);
+        String jsonStr = JSONUtil.toJsonStr(map);
+        byte[] bytes = jsonStr.getBytes(StandardCharsets.UTF_8);
         DataBuffer wrap = response.bufferFactory().wrap(bytes);
         return response.writeWith(Mono.just(wrap));
     }

@@ -1,4 +1,4 @@
-package com.akdhu.mvc.service;
+package com.akdhu.mvc.service.search.getfilm;
 import com.akdhu.mvc.model.es.ESSearchResultDTO;
 import com.akdhu.mvc.model.es.ESSuggestionDTO;
 import com.akdhu.mvc.service.search.paging.ESSearchPaging;
