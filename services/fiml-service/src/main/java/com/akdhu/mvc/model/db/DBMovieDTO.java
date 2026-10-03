@@ -1,5 +1,6 @@
 package com.akdhu.mvc.model.db;
 
+import com.akdhu.mvc.serialization.DBJsonTypeSerialize;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -39,12 +40,11 @@ public class DBMovieDTO {
     private String director;
 
     /** 主演列表（JSON 数组） */
-    // TODO自定义json序列化
-    @TableField(value = "actors", typeHandler = JacksonTypeHandler.class)
+    @TableField(value = "actors", typeHandler = DBJsonTypeSerialize.class)
     private List<String> actors;
 
     /** 类型 / 标签（JSON 数组） */
-    @TableField(value = "genres", typeHandler = JacksonTypeHandler.class)
+    @TableField(value = "genres", typeHandler = DBJsonTypeSerialize.class)
     private List<String> genres;
 
     /** 上映年份 */

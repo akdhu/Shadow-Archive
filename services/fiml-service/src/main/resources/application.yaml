@@ -1,3 +1,7 @@
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  type-handlers-package: com.akdhu.mvc.serialization
 
 spring:
   application:

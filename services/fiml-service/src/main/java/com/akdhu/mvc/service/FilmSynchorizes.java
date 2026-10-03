@@ -75,8 +75,8 @@ public class FilmSynchorizes {
             log.info("构建ES请求条件");
             for (DBMovieDTO dbMovieDTO : dbMovieDTOS) {
                 System.out.println(dbMovieDTO.toString());
-                System.out.println("=========================");
             }
+            System.out.println("=========================");
             List<ESFilmDTO> esFilmDTOS = BeanUtil.copyToList(dbMovieDTOS, ESFilmDTO.class);
             for (ESFilmDTO esFilmDTO : esFilmDTOS) {
                 System.out.println(esFilmDTO.toString());
@@ -91,6 +91,7 @@ public class FilmSynchorizes {
             ).toList();
             esClient.bulk(builder -> builder.operations(operations));
 
+            log.info("将同步时间持久化到redis");
             String currentSyncTime = LocalDateTime.now().format(DATE_TIME_FORMATTER);
             // 将这次同步的时间存储到redis中
             stringRedisTemplate.opsForValue().set(FILM_SYNC_TIME_KEY,currentSyncTime);
