@@ -4,6 +4,7 @@ import com.akdhu.mvc.model.es.ClientFilmFormDTO;
 import com.akdhu.mvc.model.es.ESSearchResultDTO;
 import com.akdhu.mvc.service.search.getfilm.FilmListService;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,9 @@ public class FiilmListController {
         }
 
         Page<ESSearchResultDTO> filmList = filmListService.getFilmList(page);
+        for (ESSearchResultDTO esSearchResultDTO : filmList.getContent()) {
+            System.out.println(esSearchResultDTO.toString());
+        }
         return ResponseEntity.status(HttpStatus.OK).body(filmList);
     }
 

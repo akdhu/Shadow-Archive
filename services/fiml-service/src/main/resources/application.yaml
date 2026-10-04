@@ -31,8 +31,10 @@ server:
   port: 8084
 logging:
   level:
-    org.springframework.data.elasticsearch: DEBUG
-    co.elastic.clients: DEBUG
+    org.springframework.data.elasticsearch: debug
+    co.elastic.clients: debug
+    java.sql: debug
+    org.apache.ibatis: debug
 
 smb:
   host: localhost
@@ -42,7 +44,7 @@ smb:
   username: FileServiceUser
   password: 123456
 file-listService:
-  file-service-path: http://127.0.0.1:8085/Files/CoverImg/
+  file-service-path: http://127.0.0.1:8086/Files/CoverImg/
 film:
   sync:
-    cron: "0 0/2 * * * ?"
+    cron: "0 0 * * * *"

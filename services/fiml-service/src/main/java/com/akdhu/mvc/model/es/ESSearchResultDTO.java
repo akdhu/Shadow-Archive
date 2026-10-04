@@ -14,7 +14,7 @@ import org.springframework.data.elasticsearch.annotations.FieldType;
 @Data
 public class ESSearchResultDTO {
     @Id
-    private Integer id;
+    private Long id;
 
     @Field(type = FieldType.Text)
     private String title;

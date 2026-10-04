@@ -73,14 +73,7 @@ public class FilmSynchorizes {
                 return;
             }
             log.info("构建ES请求条件");
-            for (DBMovieDTO dbMovieDTO : dbMovieDTOS) {
-                System.out.println(dbMovieDTO.toString());
-            }
-            System.out.println("=========================");
             List<ESFilmDTO> esFilmDTOS = BeanUtil.copyToList(dbMovieDTOS, ESFilmDTO.class);
-            for (ESFilmDTO esFilmDTO : esFilmDTOS) {
-                System.out.println(esFilmDTO.toString());
-            }
             List<BulkOperation> operations = esFilmDTOS.stream().map(
                     film -> new BulkOperation.Builder()
                             .index(

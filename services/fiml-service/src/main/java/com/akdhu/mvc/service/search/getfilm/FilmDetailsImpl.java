@@ -30,10 +30,12 @@ public class FilmDetailsImpl implements FilmDetails {
 
     @Override
     public ESFilmDTO getDetails(Long id) {
+        log.info("获取电影详情,查询id ->{}",id);
+        log.info("查询缓存");
         //  redis查缓存
         String stringDetails = stringRedisTemplate.opsForValue().get(FILM_DETAILS + id);
         if (stringDetails != null) {
-            System.out.println("查到缓存");
+            log.info("缓存命中，返回数据:\n{}",stringDetails);
             // 序列化
             try {
                 return objectMapper.readValue(stringDetails, new TypeReference<ESFilmDTO>() {});
@@ -42,6 +44,7 @@ public class FilmDetailsImpl implements FilmDetails {
             }
         }
         // 查ES
+        log.info("没有命中缓存，查询ES");
         Optional<ESFilmDTO> detail = filmMapper.findById(id);
 
         ESFilmDTO filmDTO = null;
@@ -51,9 +54,8 @@ public class FilmDetailsImpl implements FilmDetails {
             log.warn("ES查询未找到电影");
         }
 
-        // TODO 建立缓存
-        System.out.println("建立缓存");
-        System.out.println(filmDTO.toString());
+        // 建立缓存
+        log.info("建立缓存");
         String serializeDetails;
         try {
             serializeDetails=objectMapper.writeValueAsString(filmDTO);
@@ -66,7 +68,6 @@ public class FilmDetailsImpl implements FilmDetails {
                 : FILM_DETAILS_TIME_OUT + ThreadLocalRandom.current().nextInt(4);
 
         stringRedisTemplate.opsForValue().set(FILM_DETAILS + id, serializeDetails, timeOut, TimeUnit.MINUTES);
-        System.out.println("完成");
         return filmDTO;
     }
 }

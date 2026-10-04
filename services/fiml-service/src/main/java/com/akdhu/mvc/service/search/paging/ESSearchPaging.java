@@ -45,27 +45,34 @@ public class ESSearchPaging implements SearchPaging{
 
     @Override
     public <T> Page<T> doSearchWithPage(String keyWord, String redisPrefix, int from, int size, int pageNum, Class<T> type, String... include) throws JsonProcessingException {
-
+        log.info("分页查询");
         String lowerCaseKeyWord =keyWord == null ? "match_all" : keyWord.trim().toLowerCase();
         PageRequest pageRequest = PageRequest.of(pageNum, size);
         // 去redis找关键字
+
+
         // 分页查询时缓存每页数据
         String pageSufix = from > 0 ? from + ":" : "";
         String keyWordData = null;
+
         try {
+            log.info("缓存查找");
             keyWordData = stringredisTemplate.opsForValue().get(redisPrefix+pageSufix +lowerCaseKeyWord);
         } catch (NullPointerException e) {
             // 没有命中缓存
-            System.out.println("没有命中缓存");
+            log.warn("没有命中缓存");
         }
+
 
         // 匹配上关键字直接返回数据
         if (keyWordData != null){
-            System.out.println(keyWordData);
+            log.info("缓存命中，返回数据");
             // 反序列化json
+            System.out.println(keyWordData);
             return parsePageJson(keyWordData,pageRequest,type);
         }
 
+        log.info("构建ES查询");
         List<Query> queryMatch = queryMatch(lowerCaseKeyWord);
         // 查ES
         SearchResponse<T> searchResult;
@@ -86,31 +93,27 @@ public class ESSearchPaging implements SearchPaging{
                     type
             );
         } catch (NullPointerException e) {
-            // TODO ES没有查询到数据降级到数据库查询(线程锁)
-            System.out.println("没有查询到ES");
-
+            log.warn("没有查询到数据");
             throw new RuntimeException(e);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        List<T> contents = searchResult.hits().hits().stream().map(Hit::source).toList();
-        for (T content : contents) {
-            System.out.println(content.toString());
-        }
-        // 分页
-        long totalElaments = searchResult.hits().total() != null ? searchResult.hits().total().value() : 0L;
 
+        List<T> contents = searchResult.hits().hits().stream().map(Hit::source).toList();
+        // 分页
+        log.info("数据查出来了，进行分页。。。。");
+
+        long totalElaments = searchResult.hits().total() != null ? searchResult.hits().total().value() : 0L;
         PageImpl<T> pageable = new PageImpl<>(contents,pageRequest,totalElaments);
         /*
          * redis缓存关键字搜索到的结果
          * */
-
+       log.info("建立缓存");
         // 将关键字段序列化为json字符串
         HashMap<String, Object> map = new HashMap<>();
         map.put("contents",contents);
         map.put("totalElements",totalElaments);
         String jsonString = objectMapper.writeValueAsString(map);
-        System.out.println(jsonString);
 
         // TTL=10分钟加上随机的几分钟防止缓存雪崩,ES没有数据建立缓存穿透
         int timeOut = contents.isEmpty() ? EMPTY_TIMEOUT : TIME_OUT+ ThreadLocalRandom.current().nextInt(3);

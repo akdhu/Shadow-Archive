@@ -4,7 +4,8 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 out/
-
+###git file###
+*.bundle
 ### STS ###
 .apt_generated
 .classpath
