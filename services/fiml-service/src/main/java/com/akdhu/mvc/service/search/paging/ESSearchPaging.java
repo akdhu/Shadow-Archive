@@ -66,9 +66,8 @@ public class ESSearchPaging implements SearchPaging{
 
         // 匹配上关键字直接返回数据
         if (keyWordData != null){
-            log.info("缓存命中，返回数据");
+            log.info("缓存命中，返回数据\n{}",keyWordData);
             // 反序列化json
-            System.out.println(keyWordData);
             return parsePageJson(keyWordData,pageRequest,type);
         }
 

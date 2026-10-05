@@ -82,7 +82,12 @@ public class RefreshToken implements ReFresh{
         log.info("查找缓存");
         String username = userInfo.get("userName");
         String redisRefresh = stringRedisTemplate.opsForValue().get(USER_TOKEN_PREFIX + username);
-
+        if(null == redisRefresh){
+            log.error("无法获取缓存");
+            failResultMap.put("businessCode",String.valueOf(TOKEN_VERIFY_ERR));
+            failResultMap.put("msg","Token验证失败");
+            return Result.fail(HttpStatus.UNAUTHORIZED,failResultMap);
+        }
         // 验证token
         log.info("验证redis token");
 

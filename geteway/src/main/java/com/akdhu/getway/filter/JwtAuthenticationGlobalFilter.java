@@ -44,14 +44,14 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
     // 白名单路径
     private static final List<String> WHITE_PATH = List.of(
             "/api/auth/",
-            "/api/film"
+            "/api/film",
+            "/api/social"
 
     );
 
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        System.out.println("请求进入网关");
 
         ServerHttpRequest request = exchange.getRequest();
         String path = request.getURI().getPath();
@@ -59,20 +59,22 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
         // 判断请求路径是否在白名单里
         boolean isInWhitePath = WHITE_PATH.stream().anyMatch(path::startsWith);
         if (isInWhitePath) {
-            System.out.println("请求在白名单");
+            log.info("白名单请求:{}",path);
             return chain.filter(exchange);
         }
-        System.out.println("请求不在白名单里");
+
         // 获取请求头携带的Token
+        log.info("获取Token");
         HttpHeaders headers = request.getHeaders();
         String access = headers.getFirst(HttpHeaders.AUTHORIZATION);
+
         if (access == null) {
-            System.out.println("没有请求头");
+            log.error("请求没有携带Token");
             return fail(exchange, HttpStatus.UNAUTHORIZED, HAS_NO_HEADER,"没有携带token");
         }
 
         // 验证token
-
+        log.info("验证token ->{}",access);
         JWT jwt = JWT.of(access);
         // 验证签名
         HMacJWTSigner signer = new HMacJWTSigner(
@@ -80,9 +82,9 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
                 signKey.getBytes()
         );
         if (!jwt.verify(signer)) {
+            log.error("签名验证失败");
             return fail(exchange, HttpStatus.UNAUTHORIZED, SIGN_VERIFY_ERR,"签名验证错误");
         }
-        System.out.println("签名验证通过");
 
         String payload = jwt.getPayloads().toString();
         boolean json = JSONUtil.isTypeJSON(payload);
@@ -90,24 +92,23 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
             log.error("Token格式错误");
             return fail(exchange, HttpStatus.UNAUTHORIZED,TOKEN_VERIFY_ERR, "用户验证失败");
         }
-        System.out.println("载体"+payload);
-
+        log.info("验证通过，token信息 ->{}",payload);
 
         JSONObject jsonObject = JSONUtil.parseObj(payload);
         UserTokenBean userToken = jsonObject.toBean(UserTokenBean.class);
-        System.out.println("token信息");
-        System.out.println(userToken.toString());
+
 
         LocalDateTime parse = LocalDateTime.parse(userToken.getPassTime(), DateTimeFormatter.ofPattern(TIME_PATTERN));
-        System.out.println("token时间"+userToken.getPassTime());
+        log.info("验证是否过期,access签发时间 ->{}",userToken.getPassTime());
         // 验证access是否过期
         if (LocalDateTime.now().isAfter(parse)) {
             // 返回状态码给前端携带refresh重新请求auth-service
-            System.out.println("token过期");
+
+            log.error("token过期");
             return fail(exchange,HttpStatus.UNAUTHORIZED,TOKEN_OUT_OF_TIME_ERR,"access过期");
         }
 
-        System.out.println("验证完成");
+        log.info("验证通过");
         return chain.filter(exchange.mutate().build());
     }
 

@@ -18,4 +18,12 @@ spring:
                 patterns: /api/film/**
           filters:
             - RewritePath=/api/film/?(?<segment>.*),/$\{segment}
+        - id:
+          uri: lb://social-service
+          predicates:
+            - name: Path
+              args:
+                patterns: /api/social/**
+          filters:
+            - RewritePath=/api/social/?(?<segment>.*),/$\{segment}
 

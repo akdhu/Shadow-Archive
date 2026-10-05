@@ -1,6 +1,7 @@
 package com.akdhu.mvc.controller;
 
 import com.akdhu.mvc.model.es.ClientFilmFormDTO;
+import com.akdhu.mvc.model.es.ESFilmDTO;
 import com.akdhu.mvc.model.es.ESSearchResultDTO;
 import com.akdhu.mvc.service.search.getfilm.FilmListService;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -17,6 +18,7 @@ public class FiilmListController {
     @Resource
     FilmListService filmListService;
 
+
     @GetMapping("/getFilmList")
     public ResponseEntity<Page<ESSearchResultDTO>> getFilmList(@RequestParam int page) throws JsonProcessingException {
         if(page < 0){
@@ -24,9 +26,7 @@ public class FiilmListController {
         }
 
         Page<ESSearchResultDTO> filmList = filmListService.getFilmList(page);
-        for (ESSearchResultDTO esSearchResultDTO : filmList.getContent()) {
-            System.out.println(esSearchResultDTO.toString());
-        }
+
         return ResponseEntity.status(HttpStatus.OK).body(filmList);
     }
 

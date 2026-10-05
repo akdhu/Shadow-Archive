@@ -18,6 +18,8 @@ import java.util.List;
 @Document(indexName = "film_list",dynamic = Dynamic.STRICT)
 @Data
 public class ESFilmDTO {
+
+
     @Id
     private Long id;
 
