@@ -2,9 +2,8 @@ package com.akdhu.social.service;
 
 import com.akdhu.social.constants.CommentConstants;
 import com.akdhu.social.dao.CommentMapper;
-import com.akdhu.social.model.MovieCommentDTO;
+import com.akdhu.social.model.CommentWithUserDTO;
 import com.akdhu.social.model.PageCommentDTO;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -36,7 +35,7 @@ public class FilmCommentImpl implements FilmComment{
         if (cacheResult != null) {
             log.info("缓存命中反序列化缓存数据->{}",cacheResult);
             try {
-                jsonMapper.readValue(cacheResult, new TypeReference<PageCommentDTO>() {});
+                return jsonMapper.readValue(cacheResult, new TypeReference<PageCommentDTO>() {});
             } catch (JsonProcessingException e) {
                 log.error("反序列化失败");
                 throw new RuntimeException(e);
@@ -45,18 +44,15 @@ public class FilmCommentImpl implements FilmComment{
 
         // 数据库查询
         log.info("分页查询数据库，当前页{}",page);
-        // TODO Join left 多表联查
-        Page<MovieCommentDTO> dtoPage = new Page<>(page,20);
-        Page<MovieCommentDTO> comment = commentMapper.selectPage(dtoPage,
-                new LambdaQueryWrapper<MovieCommentDTO>()
-                .eq(MovieCommentDTO::getMovieId, id));
-
+        Page<CommentWithUserDTO> dtoPage = new Page<>(page,20);
+        Page<CommentWithUserDTO> comment = commentMapper.selectCommentDto(dtoPage, id);
         PageCommentDTO pageComment = new PageCommentDTO();
         pageComment.setCurrent(comment.getCurrent());
-        pageComment.setRecode(comment.getRecords());
+        pageComment.setRecords(comment.getRecords());
+        pageComment.setPages(comment.getPages());
 
         // 建立缓存
-        int timeOut = pageComment.getRecode().isEmpty() ? 3 : ThreadLocalRandom.current().nextInt(4);
+        int timeOut = pageComment.getRecords().isEmpty() ? 3 : ThreadLocalRandom.current().nextInt(4);
         log.info("建立缓存,判断缓存穿透添加超时抖动 ->{}分钟",timeOut);
         log.info("序列化记录");
         String recordJson;

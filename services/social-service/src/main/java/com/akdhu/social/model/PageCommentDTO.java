@@ -7,5 +7,6 @@ import java.util.List;
 @Data
 public class PageCommentDTO {
     private Long current;
-    private List<MovieCommentDTO> recode;
+    private Long pages;
+    private List<CommentWithUserDTO> records;
 }
