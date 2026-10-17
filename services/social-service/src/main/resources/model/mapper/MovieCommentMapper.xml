@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.akdhu.social.dao.MovieCommentMapper">
+
+    <resultMap id="BaseResultMap" type="com.akdhu.social.model.db.MovieComment">
+            <id property="id" column="id" />
+            <result property="movieId" column="movie_id" />
+            <result property="userId" column="user_id" />
+            <result property="rating" column="rating" />
+            <result property="comment" column="comment" />
+            <result property="createdAt" column="created_at" />
+            <result property="updatedAt" column="updated_at" />
+            <result property="isDeleted" column="is_deleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,movie_id,user_id,rating,comment,created_at,
+        updated_at,is_deleted
+    </sql>
+</mapper>

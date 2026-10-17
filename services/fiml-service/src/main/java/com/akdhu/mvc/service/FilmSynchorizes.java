@@ -64,7 +64,6 @@ public class FilmSynchorizes {
         log.info("开始同步");
         try {
             log.info("查询比lastSyncTime时间更新的数据");
-            System.out.println(lastSyncTime);
             List<DBMovieDTO> dbMovieDTOS =
                     filmMapper.selectList(new LambdaQueryWrapper<DBMovieDTO>().gt(DBMovieDTO::getUpdateTime, lastSyncTime));
             if (dbMovieDTOS.isEmpty()

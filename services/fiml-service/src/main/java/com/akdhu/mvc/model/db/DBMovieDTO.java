@@ -63,6 +63,7 @@ public class DBMovieDTO {
     /** 地区 / 国家 */
     private String region;
 
+
     /** 逻辑删除：0-未删除，1-已删除 */
     @TableField("is_deleted")
     private Integer isDeleted;

@@ -59,6 +59,10 @@ public class FilmListServiceImp extends ESSearchPaging implements FilmListServic
         return super.doSearchWithPage(null, MATCH_ALL,from,PAGE_SIZE,pageNum, ESSearchResultDTO.class,"id","title","cover_url");
     }
 
+    /*
+    * TODO 将addFilm抽取为单独的类
+    * */
+
     @Transactional(rollbackFor = RuntimeException.class)
     @Override
     public void addFilm(ClientFilmFormDTO filmForm) {

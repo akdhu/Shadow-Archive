@@ -1,12 +1,12 @@
 package com.akdhu.social.dao;
 
-import com.akdhu.social.model.CommentWithUserDTO;
+import com.akdhu.social.model.db.CommentWithUserDTO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
-public interface CommentMapper extends BaseMapper<CommentWithUserDTO> {
+public interface CommentWithUserMapper extends BaseMapper<CommentWithUserDTO> {
 
     @Select("""
             SELECT u.username,c.comment,c.rating FROM movie_comment AS c

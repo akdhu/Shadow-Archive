@@ -17,7 +17,6 @@ public class FilmDetailsController {
 
     @GetMapping("/details")
     public ResponseEntity<ESFilmDTO> getDetails(@RequestParam Long id){
-        System.out.println("请求进来了");
         ESFilmDTO detail = filmDetails.getDetails(id);
         if (detail== null){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();

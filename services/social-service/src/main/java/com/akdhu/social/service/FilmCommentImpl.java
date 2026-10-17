@@ -1,9 +1,13 @@
 package com.akdhu.social.service;
 
+import com.akdhu.model.model.constants.RedisConsumerConstants;
 import com.akdhu.social.constants.CommentConstants;
-import com.akdhu.social.dao.CommentMapper;
-import com.akdhu.social.model.CommentWithUserDTO;
-import com.akdhu.social.model.PageCommentDTO;
+import com.akdhu.social.dao.CommentWithUserMapper;
+import com.akdhu.social.dao.MovieCommentMapper;
+import com.akdhu.social.model.client.ClientPutCommentDTO;
+import com.akdhu.social.model.db.CommentWithUserDTO;
+import com.akdhu.social.model.db.MovieComment;
+import com.akdhu.social.model.db.PageCommentDTO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -11,8 +15,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
+import com.akdhu.social.constants.CommentConstants.*;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -20,12 +28,18 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class FilmCommentImpl implements FilmComment{
     @Resource
-    CommentMapper commentMapper;
+    CommentWithUserMapper commentWithUserMapper;
+
+    @Resource
+    MovieCommentMapper commentMapper;
+
     @Resource
     StringRedisTemplate stringRedis;
 
     @Resource
     ObjectMapper jsonMapper;
+
+
 
     @Override
     public PageCommentDTO getComment(Long id, int page) {
@@ -45,14 +59,15 @@ public class FilmCommentImpl implements FilmComment{
         // 数据库查询
         log.info("分页查询数据库，当前页{}",page);
         Page<CommentWithUserDTO> dtoPage = new Page<>(page,20);
-        Page<CommentWithUserDTO> comment = commentMapper.selectCommentDto(dtoPage, id);
+        Page<CommentWithUserDTO> comment = commentWithUserMapper.selectCommentDto(dtoPage, id);
         PageCommentDTO pageComment = new PageCommentDTO();
         pageComment.setCurrent(comment.getCurrent());
         pageComment.setRecords(comment.getRecords());
         pageComment.setPages(comment.getPages());
+        pageComment.setHasNext(comment.hasNext());
 
         // 建立缓存
-        int timeOut = pageComment.getRecords().isEmpty() ? 3 : ThreadLocalRandom.current().nextInt(4);
+        int timeOut = pageComment.getRecords().isEmpty() ? 3 : ThreadLocalRandom.current().nextInt(1,5);
         log.info("建立缓存,判断缓存穿透添加超时抖动 ->{}分钟",timeOut);
         log.info("序列化记录");
         String recordJson;
@@ -64,6 +79,30 @@ public class FilmCommentImpl implements FilmComment{
         }
         stringRedis.opsForValue().set(CommentConstants.COMMENT_CATCH+id+":"+page,recordJson,timeOut, TimeUnit.MINUTES);
         return pageComment;
+    }
+
+    @Override
+    @Transactional
+    public void putComment(ClientPutCommentDTO clientDTO) {
+        log.info("添加评论");
+        Double clientRate = clientDTO.getRating();
+        String clientComment = clientDTO.getComment();
+        Long clientUId = clientDTO.getUserId();
+        Long clientMovieId = clientDTO.getMovieId();
+        log.info("更新数据库表for movie ->{}: \n user ->{} \n comment ->{} \n rate->{}",clientMovieId,clientUId,clientComment,clientRate);
+        MovieComment movieComment = new MovieComment();
+        movieComment.setComment(clientComment);
+        movieComment.setUserId(clientUId);
+        movieComment.setRating(clientRate);
+        movieComment.setMovieId(clientMovieId);
+        commentMapper.insert(movieComment);
+
+        // 发送事件
+        log.info("发送消息至消息队列");
+        HashMap<String, Object> redisStreamMap = new HashMap<>();
+        redisStreamMap.put("movieId",clientMovieId);
+        redisStreamMap.put("type","RATE_CHANGE");
+        stringRedis.opsForStream().add(RedisConsumerConstants.REDIS_MESS_RATE_QUEUE,redisStreamMap);
     }
 
 }
