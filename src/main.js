@@ -33,6 +33,9 @@ import {
   Pagination,
   Rate,
   Loading,
+  InfiniteScroll,
+  Skeleton,
+  SkeletonItem,
 } from 'element-ui';
 import authStore from './authStore.js'
 
@@ -64,7 +67,10 @@ Vue.use(Upload);
 Vue.use(Select);
 Vue.use(Option);
 Vue.use(InputNumber);
+Vue.use(Skeleton);
+Vue.use(SkeletonItem);
 Vue.use(Pagination);
+Vue.use(InfiniteScroll);
 
 Vue.config.productionTip = false
 

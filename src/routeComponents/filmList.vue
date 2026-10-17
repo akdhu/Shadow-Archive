@@ -31,9 +31,6 @@ import pages from "@/components/pages.vue";
 import addFilm from "@/routeComponents/addFilm.vue";
 import sendRequest from "@/router/request";
 export default {
-  created() {
-    this.loadFilms(1);
-  },
 
   components: {
     pages,
@@ -47,13 +44,11 @@ export default {
     },
   },
   watch: {
-    "$route.query.q": {
+    "$route": {
       immediate: true,
       handler(newVal, oldVal) {
-        if (newVal !== oldVal) {
-          this.loadFilms(1);
-        }
-      },
+        this.loadFilms(1);
+      }
     },
   },
 
@@ -89,6 +84,7 @@ export default {
           },
         })
         .then((res) => {
+          console.log(res);
           this.pageable(res.data);
         })
         .catch((err) => {});
@@ -108,13 +104,14 @@ export default {
         .catch(() => {});
     },
     pageable(data) {
+      console.log(data);
       this.filmList = data.content;
       this.pageData.pageable = data.pageable;
       this.pageData.totalElements = data.totalElements;
       this.pageData.totalPages = data.totalPages;
     },
     handleCardClick(id) {
-      console.log("点击了卡片");
+      console.log("点击了卡片"+id);
       this.$router.push(
         {
           name: 'FilmDetail',

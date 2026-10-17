@@ -32,15 +32,21 @@ const router = new VueRouter({
         {
           name: 'SearchAll',
           path: '/searchAll',
-          component:()=> import('../routeComponents/filmList.vue'),
-        }
+          component: () => import('../routeComponents/filmList.vue'),
+        },
       ],
       meta: { requiresAuth: false },
     },
     {
+      name: 'PurchasePage',
+      path: '/purchasePage',
+      component: () => import('../views/PurchasePage.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       name: 'FilmDetail',
       path: '/filmDetail/:id',
-      component:()=> import('../views/filmDetail.vue'),
+      component: () => import('../views/filmDetail.vue'),
       meta: { requiresAuth: false },
     }
   ]
@@ -60,9 +66,7 @@ router.beforeEach((to, from, next) => {
     return token ? next() : next({ path: '/' })
   }
 
-  return next({
-    path: '/login',
-  });
+  return next({});
 
 });
 
