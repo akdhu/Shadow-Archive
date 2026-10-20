@@ -278,7 +278,7 @@ export default {
     },
     submitFilm() {
      
-      // TODO: 调用接口上传影片
+      // 调用接口上传影片
       const formData = new FormData();
       if (this.filmForm.coverFile) {
         formData.append("coverFile", this.filmForm.coverFile);

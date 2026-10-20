@@ -30,6 +30,12 @@ const router = new VueRouter({
           meta: { requiresAuth: true },
         },
         {
+          name: 'FilmSchedule',
+          path: '/filmSchedule',
+          component: () => import('../routeComponents/FilmSchedule.vue'),
+          meta: { requiresAuth: true },
+        },
+        {
           name: 'SearchAll',
           path: '/searchAll',
           component: () => import('../routeComponents/filmList.vue'),

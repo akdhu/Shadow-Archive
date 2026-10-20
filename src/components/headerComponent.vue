@@ -29,7 +29,8 @@
 
       <el-submenu index="3" v-if="authRole">
         <template slot="title">管理</template>
-        <el-menu-item index="3-1">影片管理</el-menu-item>
+        <el-menu-item index="3-1">影片上新</el-menu-item>
+        <el-menu-item index="3-2">排片管理</el-menu-item>
       </el-submenu>
 
       <el-menu-item id="login" index="4" v-if="!loggedIn"> 登录 </el-menu-item>
@@ -76,8 +77,9 @@ export default {
       }
       var routeMap = {
         1: "/",
-        4: "/Login",
         "3-1": "/filmManagement",
+        "3-2": "/filmSchedule",
+        4: "/Login",
       };
       this.$router.push(routeMap[key]).catch(() => {});
     },
@@ -91,7 +93,7 @@ export default {
     },
     searchState(queryString, callback) {
       console.log("搜索关键字：" + queryString);
-            // ES查询返回关键字
+      // ES查询返回关键字
       sendRequest("/film/filmKeyWord", {
         params: {
           keyWord: queryString,
@@ -99,30 +101,28 @@ export default {
       })
         .then((res) => {
           console.log(res);
-          const suggestions = res.data.map(item =>({
+          const suggestions = res.data.map((item) => ({
             value: item.title,
           }));
           callback(suggestions);
         })
         .catch((err) => {
-          if(err.response.status === 500){
-            this.$message.error("掘地三尺，此地无银")
+          if (err.response.status === 500) {
+            this.$message.error("掘地三尺，此地无银");
           }
         });
-
-    
     },
     handleSearch() {
       console.log("搜索结果：" + this.searchInput);
-      if(this.searchInput.trim()){
-        this.$router.push(
-          {
+      if (this.searchInput.trim()) {
+        this.$router
+          .push({
             name: "SearchAll",
-            query:{
+            query: {
               q: this.searchInput,
-            }
-          }
-        ).catch(() => {});
+            },
+          })
+          .catch(() => {});
       }
     },
   },

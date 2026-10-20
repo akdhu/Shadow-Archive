@@ -1,12 +1,15 @@
 <template>
-  <div class="purchase-container" v-loading="loading"
+  <div
+    class="purchase-container"
+    v-loading="loading"
     element-loading-background="#000000"
-    element-loading-text="加载中...">
+    element-loading-text="加载中..."
+  >
     <div class="purchase-card">
       <!-- 顶部标题 -->
       <div class="purchase-header">
         <span class="back-link" @click="goBack">← 返回</span>
-        <h2 class="page-title">购票确认</h2>
+        <h2 class="page-title">选座购票</h2>
       </div>
 
       <!-- 影片信息 -->
@@ -20,41 +23,75 @@
             <span>{{ film.release_year }}</span>
           </div>
           <div class="film-tags">
-            <el-tag v-for="genre in film.genres" :key="genre" class="genre-tag">{{ genre }}</el-tag>
+            <el-tag
+              v-for="genre in film.genres"
+              :key="genre"
+              class="genre-tag"
+              >{{ genre }}</el-tag
+            >
           </div>
-          <div class="ticket-left">剩余票数：<span class="warn" :class="{ low: film.ticketCount < 10 }">{{ film.ticketCount }}</span></div>
         </div>
       </div>
 
-      <!-- 购票表单 -->
-      <div class="form-panel">
-        <div class="form-row">
-          <span class="form-label">单价</span>
-          <span class="unit-price">￥{{ unitPrice }}</span>
+      <!-- 场次选择 -->
+      <div class="section-title">选择场次</div>
+      <div class="session-list">
+        <div
+          v-for="s in sessions"
+          :key="s.id"
+          class="session-item"
+          :class="{ active: currentSession && currentSession.id === s.id }"
+          @click="selectSession(s)"
+        >
+          <div class="session-time">
+            {{ s.time }} <span class="session-hall">{{ s.hall }}</span>
+          </div>
+          <div class="session-price">￥{{ s.price }}</div>
+          <div class="session-left">余 {{ availableCount(s.seatMap) }} 座</div>
         </div>
-        <div class="form-row">
-          <span class="form-label">数量</span>
-          <el-input-number
-            v-model="ticketNum"
-            :min="1"
-            :max="film.ticketCount || 5"
-            :step="1"
-            step-strictly
-            controls-position="right"
-          />
-          <span class="limit-hint">每人限购 {{ film.ticketCount || 5 }} 张</span>
+      </div>
+
+      <!-- 选座 -->
+      <div class="section-title">
+        选择座位<span class="section-tip"
+          >（每人限选 {{ maxSelect }} 个座位）</span
+        >
+      </div>
+      <seat-picker
+        v-if="currentSession"
+        :layout="currentSession.seatMap"
+        :max="maxSelect"
+        v-model="selectedSeats"
+      />
+      <div v-else class="no-session">请先选择场次</div>
+
+      <!-- 底部结算 -->
+      <div class="checkout-bar">
+        <div class="checkout-seats">
+          <span class="checkout-label">已选：</span>
+          <el-tag
+            v-for="s in selectedSeats"
+            :key="s"
+            class="sel-tag"
+            closable
+            @close="removeSeat(s)"
+            >{{ s }}</el-tag
+          >
+          <span v-if="selectedSeats.length === 0" class="checkout-empty"
+            >尚未选择座位</span
+          >
         </div>
-        <el-divider></el-divider>
-        <div class="total-row">
-          <span class="form-label">合计</span>
+        <div class="checkout-right">
+          <span class="total-label">合计</span>
           <span class="total-price">￥{{ totalPrice }}</span>
+          <el-button
+            class="confirm-btn"
+            :loading="submitting"
+            :disabled="selectedSeats.length === 0"
+            @click="buyTickets"
+            >确认购票</el-button
+          >
         </div>
-      </div>
-
-      <!-- 操作按钮 -->
-      <div class="action-row">
-        <el-button class="cancel-btn" @click="goBack">取消</el-button>
-        <el-button class="confirm-btn" :loading="submitting" @click="buyTickets">确认购票</el-button>
       </div>
     </div>
   </div>
@@ -62,22 +99,27 @@
 
 <script>
 import sendRequest from "@/router/request";
+import SeatPicker from "@/components/seatPicker.vue";
 
 export default {
   name: "PurchasePage",
+  components: { SeatPicker },
   data() {
     return {
       loading: true,
       submitting: false,
       film: {},
-      ticketNum: 1,
-      // 单价：若影片接口未返回 price 字段，可在此手动指定
-      unitPrice: 0,
+      maxSelect: 6,
+      currentSession: null,
+      selectedSeats: [], // 选中的座位ID数组
+      // TODO 场次数据：真实项目中应从后端接口获取，这里用示例数据
+      sessions: [],
     };
   },
   computed: {
     totalPrice() {
-      return (this.unitPrice * this.ticketNum).toFixed(2);
+      if (!this.currentSession) return "0.00";
+      return (this.currentSession.price * this.selectedSeats.length).toFixed(2);
     },
   },
   created() {
@@ -87,49 +129,170 @@ export default {
       this.goBack();
       return;
     }
-    const filmStr = this.$route.query.film;
-    if (filmStr) {
-      // 优先使用详情页传入的影片信息，避免再次请求后端
-      try {
-        this.film = JSON.parse(filmStr) || {};
-        this.unitPrice = this.film.price || this.unitPrice;
-        this.loading = false;
-        return;
-      } catch (e) {
-        // 解析失败则回退到后端请求
-      }
-    }
     this.loadFilm(id);
+    // TODO 从后端拉取Session数据
+    this.loadSessions();
   },
   methods: {
     loadFilm(id) {
+      const filmStr = this.$route.query.film;
+      if (filmStr) {
+        // 优先使用详情页传入的影片信息，避免再次请求后端
+        try {
+          this.film = JSON.parse(filmStr) || {};
+          this.loading = false;
+          return;
+        } catch (e) {
+          // 解析失败则回退到后端请求
+        }
+      }
       sendRequest
         .get("/film/details", { params: { id } })
         .then((res) => {
           this.film = res.data || {};
-          // 若影片接口提供了价格字段，取接口值；否则保留默认单价
-          this.unitPrice = this.film.price || this.unitPrice;
         })
         .finally(() => {
           this.loading = false;
         });
     },
+
+    // HACK:暂用固定统一的一张座位图，多个场次共用同一份数据，方便先跑通界面
+    loadSessions() {
+      // TODO 从后端拉取影院数据
+      this.sessions = [
+        { id: 1, time: "10:00", hall: "巨幕厅", price: 35, seatMap: SEAT_MAP },
+        { id: 2, time: "14:30", hall: "杜比厅", price: 42, seatMap: SEAT_MAP },
+        { id: 3, time: "19:20", hall: "4DX厅", price: 55, seatMap: SEAT_MAP },
+        { id: 4, time: "19:25", hall: "4DX厅", price: 55, seatMap: SEAT_MAP },
+      ];
+    },
+    selectSession(s) {
+      if (this.currentSession && this.currentSession.id !== s.id) {
+        this.selectedSeats = [];
+      }
+      this.currentSession = s;
+    },
+    // 统计某座位图中可选座位数
+    availableCount(seatMap) {
+      if (!seatMap) return 0;
+      let count = 0;
+      seatMap.forEach((row) => {
+        row.seats.forEach((seat) => {
+          if (seat && seat.status === 0) count++;
+        });
+      });
+      return count;
+    },
+    removeSeat(seatId) {
+      this.selectedSeats = this.selectedSeats.filter((id) => id !== seatId);
+    },
     buyTickets() {
-      if (!this.film.ticketCount || this.ticketNum > this.film.ticketCount) {
-        this.$message.error("余票不足，请减少购票数量");
+      if (this.selectedSeats.length === 0) {
+        this.$message.warning("请先选择座位");
         return;
       }
       this.submitting = true;
-      // ===== 在这里发送后端购票请求 =====
-      // TODO: 调用生成订单/购票接口
-      this.$message.error("后端购票接口未配置，请在此处调用");
-      this.submitting = false;
+      // ===== 在这里发送后端购票/下单请求 =====
+      sendRequest
+        .post("order/pay", {
+          userId: this.$authStore.userInfo && this.$authStore.userInfo.userId,
+          filmId: this.$route.query.id,
+          sessionId: this.currentSession.id,
+          seats: this.selectedSeats,
+          totalPrice: this.totalPrice,
+        })
+        .then((res) => {
+          this.$message.success("购票成功");
+          this.$router.back();
+        })
+        .catch(() => {
+          this.$message.error("购票失败");
+        })
+        .finally(() => {
+          this.submitting = false;
+        });
     },
     goBack() {
       this.$router.back();
     },
   },
 };
+
+// ============TODO 固定假数据：座位图 ============
+// 待后续接入后端接口，用返回值替换 SEAT_MAP 即可。
+// 排(纵向/Y轴)：A~F；每排座号(横向/X轴)：1~10。
+// status: 0 可选, 1 已售。
+// 数据模型 [{ name:'A', seats:[{id:'A1',status:0}, null, ...] }]
+const SEAT_MAP = [
+  {
+    name: "A",
+    seats: [
+      { id: "A1", status: 0 },
+      { id: "A2", status: 0 },
+      { id: "A3", status: 0 },
+      { id: "A4", status: 0 },
+      { id: "A5", status: 0 },
+      { id: "A6", status: 0 },
+      { id: "A7", status: 0 },
+      { id: "A8", status: 0 },
+      { id: "A9", status: 0 },
+      { id: "A10", status: 0 },
+    ],
+  },
+  {
+    name: "B",
+    seats: [
+      { id: "B1", status: 0 },
+      { id: "B2", status: 0 },
+      { id: "B3", status: 0 },
+      null,
+      null,
+      { id: "B6", status: 0 },
+      { id: "B7", status: 0 },
+      { id: "B8", status: 0 },
+      { id: "B9", status: 0 },
+      { id: "B10", status: 0 },
+      { id: "B11", status: 0 },
+      { id: "B12", status: 0 },
+    ],
+  },
+];
+// const SEAT_MAP = (() => {
+//   const rowChars = "ABCDEFG"; // 排
+//   const colCount = 10; // 每排座位数
+//   // 固定已售座位，保证每次刷新排版一致
+//   const soldSet = new Set([
+//     "A3",
+//     "A4",
+//     "B6",
+//     "C2",
+//     "C9",
+//     "D5",
+//     "E1",
+//     "E8",
+//     "F4",
+//     "F7",
+//   ]);
+//   const rows = [];
+//   for (let r = 0; r < rowChars.length; r++) {
+//     const name = rowChars[r];
+//     const seats = [];
+//     for (let c = 1; c <= colCount; c++) {
+//       // 第 6 列留出过道
+//       if (c === 6) {
+//         seats.push(null);
+//         continue;
+//       }
+//       // 渲染座位数据
+//       seats.push({
+//         id: name + c,
+//         status: soldSet.has(name + c) ? 1 : 0,
+//       });
+//     }
+//     rows.push({ name, seats });
+//   }
+//   return rows;
+// })();
 </script>
 
 <style scoped>
@@ -143,7 +306,7 @@ export default {
 }
 
 .purchase-card {
-  width: 720px;
+  width: 760px;
   max-width: 100%;
   background-color: #1e1d1d;
   border: 1px solid #ff5640dc;
@@ -184,8 +347,8 @@ export default {
 }
 
 .film-cover {
-  width: 140px;
-  height: 186px;
+  width: 120px;
+  height: 160px;
   object-fit: cover;
   border-radius: 10px;
   border: 1px solid #ff5640dc;
@@ -218,110 +381,124 @@ export default {
   color: #ffffff;
 }
 
-.ticket-left {
-  font-size: 14px;
-  color: #aaaaaa;
+.section-title {
+  font-size: 15px;
+  color: #ff6666;
+  margin: 20px 0 12px;
 }
 
-.ticket-left .warn {
-  color: #4caf50;
-  font-weight: 600;
+.section-tip {
+  font-weight: normal;
+  color: #888;
+  font-size: 12px;
 }
 
-.ticket-left .warn.low {
-  color: #ff5640;
+.session-list {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.form-panel {
+.session-item {
+  flex: 1;
+  min-width: 150px;
   background-color: #000000;
   border: 1px solid #4a4242;
   border-radius: 8px;
-  padding: 20px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
-.form-row {
+.session-item:hover {
+  border-color: #ff5640;
+}
+
+.session-item.active {
+  border-color: #ff5640;
+  background-color: #2a1a1a;
+}
+
+.session-time {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.session-hall {
+  font-size: 12px;
+  font-weight: normal;
+  color: #aaa;
+  margin-left: 6px;
+}
+
+.session-price {
+  color: #ff5640;
+  margin: 8px 0 4px;
+  font-size: 15px;
+}
+
+.session-left {
+  color: #888;
+  font-size: 12px;
+}
+
+.no-session {
+  color: #888;
+  text-align: center;
+  padding: 30px 0;
+  border: 1px dashed #4a4242;
+  border-radius: 8px;
+}
+
+.checkout-bar {
   display: flex;
   align-items: center;
-  margin-bottom: 18px;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #4a4242;
+  flex-wrap: wrap;
 }
 
-.form-row:last-of-type {
-  margin-bottom: 0;
+.checkout-seats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
 }
 
-.form-label {
-  width: 60px;
+.checkout-label {
   color: #aaa;
   font-size: 14px;
 }
 
-.unit-price {
-  color: #ffffff;
-  font-size: 16px;
-}
-
-.limit-hint {
-  margin-left: 12px;
-  color: #888888;
-  font-size: 12px;
-}
-
-.form-row >>> .el-input-number__decrease,
-.form-row >>> .el-input-number__increase {
-  background-color: #1e1d1d;
+.sel-tag {
+  background-color: #000000;
   border-color: #ff5640;
-  color: #ffffff;
-}
-
-.form-row >>> .el-input-number__decrease:hover,
-.form-row >>> .el-input-number__increase:hover {
   color: #ff5640;
 }
 
-.form-row >>> .el-input-number {
-  background-color: #1e1d1d;
-  border: 1px solid #ff5640;
+.checkout-empty {
+  color: #666;
+  font-size: 13px;
 }
 
-.form-row >>> .el-input-number .el-input__inner {
-  background-color: #1e1d1d;
-  color: #ffffff;
-}
-
-.total-row {
+.checkout-right {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  gap: 14px;
+}
+
+.total-label {
+  color: #aaa;
 }
 
 .total-price {
   color: #ff5640;
   font-size: 24px;
   font-weight: 700;
-}
-
-.el-divider {
-  background-color: #4a4242;
-  margin: 16px 0;
-}
-
-.action-row {
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-  margin-top: 24px;
-}
-
-.cancel-btn {
-  background-color: #000000;
-  color: #ff6666;
-  border: 1px solid #ff5640;
-}
-
-.cancel-btn:hover {
-  background-color: #1e1d1d;
-  color: #ffffff;
-  border-color: #ff5640;
 }
 
 .confirm-btn {
@@ -334,6 +511,12 @@ export default {
   background-color: #000000;
   color: #ff5640;
   border-color: #ff5640;
+}
+
+.confirm-btn.is-disabled {
+  background-color: #4a4242;
+  color: #888;
+  border-color: #4a4242;
 }
 
 .purchase-container >>> .el-loading-spinner .path {

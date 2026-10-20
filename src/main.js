@@ -36,6 +36,11 @@ import {
   InfiniteScroll,
   Skeleton,
   SkeletonItem,
+  Table,
+  TableColumn,
+  DatePicker,
+  TimePicker,
+  MessageBox,
 } from 'element-ui';
 import authStore from './authStore.js'
 
@@ -71,10 +76,15 @@ Vue.use(Skeleton);
 Vue.use(SkeletonItem);
 Vue.use(Pagination);
 Vue.use(InfiniteScroll);
+Vue.use(Table);
+Vue.use(TableColumn);
+Vue.use(DatePicker);
+Vue.use(TimePicker);
 
 Vue.config.productionTip = false
 
 Vue.prototype.$message = Message;
+Vue.prototype.$confirm = MessageBox.confirm;
 Vue.prototype.$authStore = authStore
 
 new Vue({
