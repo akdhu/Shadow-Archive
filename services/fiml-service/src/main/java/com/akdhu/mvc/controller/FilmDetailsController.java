@@ -1,7 +1,7 @@
 package com.akdhu.mvc.controller;
 
 import com.akdhu.mvc.model.es.ESFilmDTO;
-import com.akdhu.mvc.service.search.getfilm.FilmDetails;
+import com.akdhu.mvc.service.movielist.search.getfilm.FilmDetails;
 import jakarta.annotation.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

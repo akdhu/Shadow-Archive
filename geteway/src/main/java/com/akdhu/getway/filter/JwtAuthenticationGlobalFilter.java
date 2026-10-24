@@ -45,7 +45,8 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
     private static final List<String> WHITE_PATH = List.of(
             "/api/auth/",
             "/api/film",
-            "/api/social"
+            "/api/social",
+            "/api/order"
 
     );
 

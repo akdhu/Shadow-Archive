@@ -1,12 +1,12 @@
 package com.akdhu.mvc.controller;
 
 import com.akdhu.mvc.model.es.ClientFilmFormDTO;
-import com.akdhu.mvc.model.es.ESFilmDTO;
+import com.akdhu.mvc.model.es.ESScheduledDTO;
 import com.akdhu.mvc.model.es.ESSearchResultDTO;
-import com.akdhu.mvc.service.search.getfilm.FilmListService;
+import com.akdhu.mvc.service.movielist.add.AddFilm;
+import com.akdhu.mvc.service.movielist.search.getfilm.FilmListService;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,8 +15,11 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public class FiilmListController {
 
-    @Resource
+    @Autowired
     FilmListService filmListService;
+
+    @Autowired
+    AddFilm addFilm;
 
 
     @GetMapping("/getFilmList")
@@ -31,10 +34,20 @@ public class FiilmListController {
     }
 
     @PostMapping("/addFilm")
-    public String addFilm(ClientFilmFormDTO filmForm){
+    public ResponseEntity<Object> addFilm(ClientFilmFormDTO filmForm){
         System.out.println(filmForm.toString());
-        filmListService.addFilm(filmForm);
-        return "ok";
+        addFilm.add(filmForm);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+
+    @GetMapping("/schedule/getFilmList")
+    public ResponseEntity<Page<ESScheduledDTO>> getScheduleFilmList(@RequestParam int page) throws JsonProcessingException {
+        if (page < 0){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+        Page<ESScheduledDTO> scheduledFilmList = filmListService.getSchedulFilmList(page);
+        return ResponseEntity.status(HttpStatus.OK).body(scheduledFilmList);
     }
 
 }

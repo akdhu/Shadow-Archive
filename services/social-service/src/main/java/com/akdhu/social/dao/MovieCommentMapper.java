@@ -2,6 +2,7 @@ package com.akdhu.social.dao;
 
 import com.akdhu.social.model.db.MovieComment;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Insert;
 
 /**
 * @author akdhu
@@ -10,6 +11,14 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @Entity com.akdhu.social.model.db.MovieComment
 */
 public interface MovieCommentMapper extends BaseMapper<MovieComment> {
+
+    @Insert("""
+            
+            INSERT INTO movie_comment (movie_id, user_id, rating, comment)
+            VALUES (#{movieId}, #{userId}, #{rating},#{comment})
+            ON DUPLICATE KEY UPDATE  rating = #{rating},comment=#{comment}
+            """)
+    void insertDuplicateComment(MovieComment comment);
 
 }
 

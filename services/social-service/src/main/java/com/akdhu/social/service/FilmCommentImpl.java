@@ -95,14 +95,15 @@ public class FilmCommentImpl implements FilmComment{
         movieComment.setUserId(clientUId);
         movieComment.setRating(clientRate);
         movieComment.setMovieId(clientMovieId);
-        commentMapper.insert(movieComment);
+        commentMapper.insertDuplicateComment(movieComment);
 
         // 发送事件
         log.info("发送消息至消息队列");
         HashMap<String, Object> redisStreamMap = new HashMap<>();
-        redisStreamMap.put("movieId",clientMovieId);
+        redisStreamMap.put("movieId",clientMovieId.toString());
         redisStreamMap.put("type","RATE_CHANGE");
         stringRedis.opsForStream().add(RedisConsumerConstants.REDIS_MESS_RATE_QUEUE,redisStreamMap);
+
     }
 
 }

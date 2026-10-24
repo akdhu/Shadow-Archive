@@ -1,4 +1,4 @@
-package com.akdhu.mvc.service.search.paging;
+package com.akdhu.mvc.service.movielist.search.paging;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
@@ -38,15 +38,15 @@ public class ESSearchPaging implements SearchPaging{
     private ObjectMapper objectMapper;
 
     @Override
-    public <T> List<T> searchWithOutPage(String keyWord,Class<T> type,String ...includes) throws JsonProcessingException {
+    public <T> List<T> searchWithOutPage(String keyWord,Class<T> type,String ...includes) {
         Page<T> pageData = doSearchWithPage(keyWord, SUGGESTION_SEARCH_PREFIX, 0, PAGE_SIZE, 0, type, includes);
         return pageData.getContent();
     }
 
     @Override
-    public <T> Page<T> doSearchWithPage(String keyWord, String redisPrefix, int from, int size, int pageNum, Class<T> type, String... include) throws JsonProcessingException {
+    public <T> Page<T> doSearchWithPage(String keyWord, String redisPrefix, int from, int size, int pageNum, Class<T> type, String... include) {
         log.info("分页查询");
-        String lowerCaseKeyWord =keyWord == null ? "match_all" : keyWord.trim().toLowerCase();
+        String lowerCaseKeyWord = keyWord == null ? "match_all" : keyWord.trim().toLowerCase();
         PageRequest pageRequest = PageRequest.of(pageNum, size);
         // 去redis找关键字
 
@@ -112,7 +112,13 @@ public class ESSearchPaging implements SearchPaging{
         HashMap<String, Object> map = new HashMap<>();
         map.put("contents",contents);
         map.put("totalElements",totalElaments);
-        String jsonString = objectMapper.writeValueAsString(map);
+        String jsonString = null;
+        try {
+            jsonString = objectMapper.writeValueAsString(map);
+        } catch (JsonProcessingException e) {
+            log.error("json序列化失败");
+            throw new RuntimeException(e);
+        }
 
         // TTL=10分钟加上随机的几分钟防止缓存雪崩,ES没有数据建立缓存穿透
         int timeOut = contents.isEmpty() ? EMPTY_TIMEOUT : TIME_OUT+ ThreadLocalRandom.current().nextInt(3);
@@ -121,8 +127,14 @@ public class ESSearchPaging implements SearchPaging{
         return pageable;
     }
 
-    public <T> Page<T> parsePageJson(String json,PageRequest pageRequest,Class<T> type) throws JsonProcessingException {
-        HashMap<String, Object> map = objectMapper.readValue(json, new TypeReference<>() {});
+    public <T> Page<T> parsePageJson(String json,PageRequest pageRequest,Class<T> type) {
+        HashMap<String, Object> map = null;
+        try {
+            map = objectMapper.readValue(json, new TypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            log.error("反序列化失败");
+            throw new RuntimeException(e);
+        }
         // 将map里的值转换为list
         List<T> contents = objectMapper.convertValue(map.get("contents"), objectMapper.getTypeFactory().constructCollectionType(List.class, type));
         long totalElements = ((Number) map.get("totalElements")).longValue();

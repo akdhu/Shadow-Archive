@@ -1,5 +1,6 @@
 package com.akdhu.mvc.dao.database;
 
+import com.akdhu.mvc.model.db.DBMovieDTO;
 import com.akdhu.mvc.model.db.MovieCommentDTO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Select;
@@ -13,12 +14,12 @@ import org.apache.ibatis.annotations.Select;
 public interface MovieCommentMapper extends BaseMapper<MovieCommentDTO> {
 
     @Select("""
-                        SELECT ROUND(AVG(${column})*2)/2
+                        SELECT ROUND(AVG(${column})*2)/2 AS rating ,COUNT(*) AS count
             FROM movie_comment
             WHERE movie_id=#{movieId}
               AND is_deleted=0
             """)
-    Double computeSingleAVG(String column, Long movieId);
+    MovieCommentDTO computeSingleAVG(String column, Long movieId);
 }
 
 

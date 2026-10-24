@@ -1,5 +1,6 @@
 package com.akdhu.mvc.model.db;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
@@ -27,6 +28,9 @@ public class MovieCommentDTO {
 
     private Integer isDeleted;
 
+    @TableField(exist = false)
+    private Long count;
+
     @Override
     public boolean equals(Object that) {
         if (this == that) {
@@ -46,7 +50,8 @@ public class MovieCommentDTO {
             && (this.getComment() == null ? other.getComment() == null : this.getComment().equals(other.getComment()))
             && (this.getCreatedAt() == null ? other.getCreatedAt() == null : this.getCreatedAt().equals(other.getCreatedAt()))
             && (this.getUpdatedAt() == null ? other.getUpdatedAt() == null : this.getUpdatedAt().equals(other.getUpdatedAt()))
-            && (this.getIsDeleted() == null ? other.getIsDeleted() == null : this.getIsDeleted().equals(other.getIsDeleted()));
+            && (this.getIsDeleted() == null ? other.getIsDeleted() == null : this.getIsDeleted().equals(other.getIsDeleted()))
+            && (this.getCount() == null ? other.getCount() == null : this.getCount().equals(other.getCount()));
     }
 
     @Override
@@ -61,6 +66,7 @@ public class MovieCommentDTO {
         result = prime * result + ((getCreatedAt() == null) ? 0 : getCreatedAt().hashCode());
         result = prime * result + ((getUpdatedAt() == null) ? 0 : getUpdatedAt().hashCode());
         result = prime * result + ((getIsDeleted() == null) ? 0 : getIsDeleted().hashCode());
+        result = prime * result + ((getCount() == null) ? 0 : getCount().hashCode());
         return result;
     }
 
@@ -78,6 +84,7 @@ public class MovieCommentDTO {
         sb.append(", createdAt=").append(createdAt);
         sb.append(", updatedAt=").append(updatedAt);
         sb.append(", isDeleted=").append(isDeleted);
+        sb.append(", count= ").append(count);
         sb.append("]");
         return sb.toString();
     }

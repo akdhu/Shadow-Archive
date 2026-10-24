@@ -1,7 +1,6 @@
 import com.akdhu.mvc.FilmServiceApplication;
 import com.akdhu.mvc.model.es.ESSearchResultDTO;
-import com.akdhu.mvc.service.search.paging.ESSearchPaging;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.akdhu.mvc.service.movielist.search.paging.ESSearchPaging;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
@@ -16,7 +15,7 @@ public class TestPaging {
             for (ESSearchResultDTO resultDTO : dtos.getContent()) {
                 System.out.println(resultDTO.toString());
             }
-        } catch (JsonProcessingException e) {
+        } catch (Exception e) {
             System.out.println("没有查询到数据");
             throw new RuntimeException(e);
         }

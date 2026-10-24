@@ -16,6 +16,7 @@
         <module>social-service</module>
         <module>secretPass-service</module>
         <module>fiml-service</module>
+        <module>order-service</module>
     </modules>
     <artifactId>services</artifactId>
 

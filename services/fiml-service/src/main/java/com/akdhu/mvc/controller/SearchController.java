@@ -1,9 +1,10 @@
 package com.akdhu.mvc.controller;
 
 
+import com.akdhu.mvc.model.es.ESScheduledDTO;
 import com.akdhu.mvc.model.es.ESSearchResultDTO;
 import com.akdhu.mvc.model.es.ESSuggestionDTO;
-import com.akdhu.mvc.service.search.getfilm.SearchKeyWord;
+import com.akdhu.mvc.service.movielist.search.getfilm.SearchKeyWord;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.annotation.Resource;
 import org.springframework.data.domain.Page;
@@ -33,6 +34,14 @@ public class SearchController {
     public ResponseEntity<Page<ESSearchResultDTO>> searchResult(@RequestParam("q") String keyWord, @RequestParam("page") int page) throws JsonProcessingException {
         System.out.println("searchResult");
         Page<ESSearchResultDTO> searchResult = searchKeyWord.searchResult(keyWord, page);
+        return ResponseEntity.status(HttpStatus.OK).body(searchResult);
+    }
+
+    // TODO
+    @GetMapping("/schedule/searchFilms")
+    public ResponseEntity<Page<ESScheduledDTO>> scheduledSearchResult(@RequestParam("q") String keyWord, @RequestParam("page") int page) throws JsonProcessingException {
+        System.out.println("searchResult");
+        Page<ESScheduledDTO> searchResult = searchKeyWord.ScheduleSearch(keyWord, page);
         return ResponseEntity.status(HttpStatus.OK).body(searchResult);
     }
 }

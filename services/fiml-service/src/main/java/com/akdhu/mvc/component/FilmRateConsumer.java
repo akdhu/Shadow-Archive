@@ -4,6 +4,8 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.UpdateResponse;
 import com.akdhu.model.model.constants.RedisConsumerConstants;
 import com.akdhu.mvc.dao.database.MovieCommentMapper;
+import com.akdhu.mvc.model.db.DBMovieDTO;
+import com.akdhu.mvc.model.db.MovieCommentDTO;
 import com.akdhu.mvc.model.es.ESFilmDTO;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
@@ -38,7 +40,7 @@ public class FilmRateConsumer {
             );
             log.info("消费者组->{}创建完成", group);
         } catch (Exception e) {
-            log.warn("消费者组创建失败 ->{}", e.getMessage());
+            log.warn("组已存在 ->{}", e.getMessage());
         }
         log.info("启用常驻循环消息消费");
         ConsumeLoop loop = new ConsumeLoop();
@@ -63,7 +65,7 @@ public class FilmRateConsumer {
                                         ReadOffset.lastConsumed())
                         );
                 if (readRecords == null || readRecords.isEmpty()) {
-                    log.info("组内无任何消息，执行下一次消费");
+//                    log.info("组内无任何消息，执行下一次消费");
                     continue;
                 }
                 for (MapRecord<String, Object, Object> readRecord : readRecords) {
@@ -84,12 +86,13 @@ public class FilmRateConsumer {
 
         public void computeRateAvg(Long movieId) {
             log.info("计算平均分，movieID->{}",movieId);
-            Double rateAVG = commentMapper.computeSingleAVG("rating", movieId);
+            MovieCommentDTO commentDTO = commentMapper.computeSingleAVG("rating", movieId);
 
-            log.info("同步ES,rate->{}",rateAVG);
+            log.info("同步ES,rate->{}",commentDTO.getRating());
 
             HashMap<String, Object> map = new HashMap<>();
-            map.put("rating",rateAVG);
+            map.put("rating",commentDTO.getRating());
+            map.put("rate_count",commentDTO.getCount());
             try {
                  esClient.update(builder ->
                                 builder.index("film_list")

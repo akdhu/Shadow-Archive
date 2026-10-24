@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
-import static com.akdhu.mvc.service.search.getfilm.FilmListServiceImp.BEGIN_TIMESTAMP;
+import static com.akdhu.mvc.service.movielist.search.getfilm.impl.FilmListServiceImpl.BEGIN_TIMESTAMP;
 
 public class ESUniIdUtil {
     public static Long createUniESId(){

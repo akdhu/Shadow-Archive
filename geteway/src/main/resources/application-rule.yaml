@@ -26,4 +26,11 @@ spring:
                 patterns: /api/social/**
           filters:
             - RewritePath=/api/social/?(?<segment>.*),/$\{segment}
-
+        - id:
+          uri: lb://order-service
+          predicates:
+            - name: Path
+              args:
+                patterns: /api/order/**
+          filters:
+            - RewritePath=/api/order/?(?<segment>.*),/$\{segment}

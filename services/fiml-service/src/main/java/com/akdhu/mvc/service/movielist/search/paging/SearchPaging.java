@@ -1,4 +1,4 @@
-package com.akdhu.mvc.service.search.paging;
+package com.akdhu.mvc.service.movielist.search.paging;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import org.springframework.data.domain.Page;

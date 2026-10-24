@@ -1,6 +1,7 @@
 package com.akdhu.mvc.model.es;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -21,6 +22,7 @@ public class ESFilmDTO {
 
 
     @Id
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long id;
 
     @Field(type = FieldType.Text)
@@ -60,6 +62,10 @@ public class ESFilmDTO {
     @JsonProperty("rate_count")
     @Field(type = FieldType.Long,name = "rate_count")
     private Long rateCount;
+
+    @JsonProperty("ticket_count")
+    @Field(type = FieldType.Integer,name = "ticket_count")
+    private Integer ticketCount;
 
     /** 语言 */
     @Field(type = FieldType.Keyword,index = false)

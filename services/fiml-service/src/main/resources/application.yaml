@@ -35,8 +35,8 @@ logging:
     co.elastic.clients: debug
     java.sql: debug
     org.apache.ibatis: debug
-    org.apache.http: debug
-    org.apache.http.wire: debug
+#    org.apache.http: debug
+#    org.apache.http.wire: debug
 
 smb:
   host: localhost
