@@ -7,7 +7,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.util.ReflectionTestUtils;
 
-@SpringBootTest(classes = FilmServiceApplication.class)
+@SpringBootTest(classes = FilmServiceApplication.class, properties = {
+        "spring.cloud.nacos.discovery.enabled=false",
+        "spring.cloud.nacos.config.enabled=false",
+        "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration"
+})
 public class RateSynchTest {
     @Resource
     MovieCommentMapper commentMapper;
@@ -15,7 +19,7 @@ public class RateSynchTest {
     ElasticsearchClient esClient;
 
     @Test
-    public void test(){
+    public void test() {
 /*        FilmRateConsumer.ConsumeLoop loop = new FilmRateConsumer().new ConsumeLoop();
         // 2. 手动注入内部类里的两个 Mapper 依赖
         ReflectionTestUtils.setField(loop, "commentMapper", commentMapper);

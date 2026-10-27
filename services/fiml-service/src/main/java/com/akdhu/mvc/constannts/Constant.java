@@ -19,7 +19,9 @@ public class Constant {
 
     public static final String SCHEDULED_MATCH_ALL = "scheduled:all:";
 
-    public static final String SCHEDULED_GET_LIST = "schedule:get-list";
+    public static final String SCHEDULED_GET_LIST = "schedule:get-list:";
+
+    public static final String SESSION_GET = "session:get:";
 
 
     public static final String FILM_DETAILS = "details:";

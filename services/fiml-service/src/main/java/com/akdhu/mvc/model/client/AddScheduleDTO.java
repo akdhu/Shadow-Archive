@@ -3,6 +3,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Data
@@ -17,6 +18,12 @@ public class AddScheduleDTO {
     private LocalDate date;
 
     private LocalTime time;
+
+    private Integer status;
+
+    private LocalDateTime saleStartTime;
+
+    private LocalDateTime saleEndTime;
 
 
 

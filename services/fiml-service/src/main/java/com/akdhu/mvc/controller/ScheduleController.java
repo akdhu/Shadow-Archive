@@ -2,7 +2,7 @@ package com.akdhu.mvc.controller;
 
 import com.akdhu.model.model.util.Result;
 import com.akdhu.mvc.model.client.AddScheduleDTO;
-import com.akdhu.mvc.model.db.SechdulesWithTicketsDTO;
+import com.akdhu.mvc.model.db.schedule.SechdulesWithTicketsDTO;
 import com.akdhu.mvc.service.schedules.Schedule;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,5 +37,4 @@ public class ScheduleController {
             return ResponseEntity.status(result.getStatus()).body(result.getBackData());
         }
     }
-
 }

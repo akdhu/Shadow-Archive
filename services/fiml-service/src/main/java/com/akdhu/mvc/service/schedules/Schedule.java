@@ -2,7 +2,7 @@ package com.akdhu.mvc.service.schedules;
 
 import com.akdhu.model.model.util.Result;
 import com.akdhu.mvc.model.client.AddScheduleDTO;
-import com.akdhu.mvc.model.db.SechdulesWithTicketsDTO;
+import com.akdhu.mvc.model.db.schedule.SechdulesWithTicketsDTO;
 
 import java.util.HashMap;
 import java.util.List;

@@ -2,13 +2,12 @@ package com.akdhu.mvc.service.schedules;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.akdhu.model.model.util.Result;
-import com.akdhu.mvc.constannts.Constant;
 import com.akdhu.mvc.dao.database.HallMapper;
 import com.akdhu.mvc.dao.database.MovieScheduleMapper;
 import com.akdhu.mvc.model.client.AddScheduleDTO;
 import com.akdhu.mvc.model.db.HallDTO;
-import com.akdhu.mvc.model.db.MovieScheduleDTO;
-import com.akdhu.mvc.model.db.SechdulesWithTicketsDTO;
+import com.akdhu.mvc.model.db.schedule.MovieScheduleDTO;
+import com.akdhu.mvc.model.db.schedule.SechdulesWithTicketsDTO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -81,7 +80,7 @@ public class ScheduleImpl implements Schedule {
     @Override
     public List<SechdulesWithTicketsDTO> get(Long movieId) {
         log.info("查询缓存");
-        String stringCache = redisTemplate.opsForValue().get(SCHEDULED_GET_LIST);
+        String stringCache = redisTemplate.opsForValue().get(SCHEDULED_GET_LIST+movieId);
         if (null != stringCache){
             log.info("缓存命中，序列化数据 ->{}",stringCache);
             try {
@@ -109,7 +108,7 @@ public class ScheduleImpl implements Schedule {
 
         int timeOut = schedulesWithTickets.isEmpty() ? 3 : ThreadLocalRandom.current().nextInt(1,6);
         log.info("缓存过期时间 ->{}/m",timeOut);
-        redisTemplate.opsForValue().set(SCHEDULED_GET_LIST,stringSerialize,timeOut, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(SCHEDULED_GET_LIST+movieId,stringSerialize,timeOut, TimeUnit.MINUTES);
 
         return schedulesWithTickets;
 

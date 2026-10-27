@@ -1,8 +1,7 @@
 package com.akdhu.mvc.dao.database;
 
-import com.akdhu.mvc.model.db.HallDTO;
-import com.akdhu.mvc.model.db.MovieScheduleDTO;
-import com.akdhu.mvc.model.db.SechdulesWithTicketsDTO;
+import com.akdhu.mvc.model.db.schedule.MovieScheduleDTO;
+import com.akdhu.mvc.model.db.schedule.SechdulesWithTicketsDTO;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Select;
 
