@@ -10,5 +10,7 @@ public class UserOrderDTO {
     private Long filmId;
     private BigDecimal totalPrice;
     private String[] seats; // 座位
-    private Integer sessionId; // 影院id
+    private Integer sessionId; // 场次id
+    private String orderNum;
+
 }

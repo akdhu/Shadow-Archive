@@ -27,4 +27,7 @@ public class Constant {
     public static final String FILM_DETAILS = "details:";
 
     public static final String COVER_IMG_PATH = "CoverImg";
+
+
+
 }

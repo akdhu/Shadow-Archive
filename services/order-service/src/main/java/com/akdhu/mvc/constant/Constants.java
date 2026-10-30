@@ -1,0 +1,11 @@
+package com.akdhu.mvc.constant;
+
+public class Constants {
+    public static final String ORDER_IDEM_KEY = "order:idem:";
+    public static final String REMAIN_SEATS_KEY = "order:remain:seats:";
+    public static final String REMAIN_STATUS_KEY = "order:remain:status:";
+
+    public static final String ORDER_QUEUE_KEY = "order:queue:";
+    public static final String ORDER_GROUP = "order-group";
+    public static final String CONSUMER_NAME = "order-consumer";
+}
