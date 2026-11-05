@@ -1,4 +1,4 @@
-package db;
+package com.akdhu.mvc.model.db;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;

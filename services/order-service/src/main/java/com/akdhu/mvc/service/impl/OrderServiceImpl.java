@@ -52,6 +52,7 @@ public class OrderServiceImpl implements OrderService {
     public Result<HashMap<String, Object>> placeAndOrder(UserOrderDTO orderDTO) {
         HashMap<String, Object> resultMap = new HashMap<>(); // 结果集
 
+        // 幂等校验
         Result<HashMap<String, Object>> idemConf = checkIdem(orderDTO, resultMap);
         if (idemConf != null) return idemConf;
 
@@ -65,6 +66,7 @@ public class OrderServiceImpl implements OrderService {
         log.info("生成订单号 ->{}",orderNum);
 
         // 丢到消息队列
+        log.info("加入消息队列落库");
         orderDTO.setOrderNum(orderNum);
 
             Map<String, String> orderJsonMap;
@@ -86,8 +88,8 @@ public class OrderServiceImpl implements OrderService {
     @Nullable
     private Result<HashMap<String, Object>> preemSeat(UserOrderDTO orderDTO, HashMap<String, Object> resultMap) {
         ArrayList<String> luaKey = new ArrayList<>();
-        luaKey.add(Constants.REMAIN_SEATS_KEY + orderDTO.getSessionId());
-        luaKey.add(Constants.REMAIN_STATUS_KEY + orderDTO.getSessionId());
+        luaKey.add(Constants.REMAIN_SEATS_KEY + orderDTO.getScheduleId());
+        luaKey.add(Constants.REMAIN_STATUS_KEY + orderDTO.getScheduleId());
         log.info("序列化选座");
         String seat_json;
         try {
@@ -112,14 +114,14 @@ public class OrderServiceImpl implements OrderService {
     @Nullable
     private Result<HashMap<String, Object>> checkIdem(UserOrderDTO orderDTO, HashMap<String, Object> resultMap) {
 
-        long idemKey = orderDTO.getUserId() + orderDTO.getFilmId() + orderDTO.getSessionId();
+        long idemKey = orderDTO.getUserId() + orderDTO.getMovieId() + orderDTO.getScheduleId();
         log.info("幂等生成 -> {}", idemKey);
         int timeOut = ThreadLocalRandom.current().nextInt(5, 10);
         log.info("存入redis,TTL/m ->{}", timeOut);
 
         Boolean ifAbsent = redisTemplate.opsForValue().setIfAbsent(
                 Constants.ORDER_IDEM_KEY + idemKey,
-                orderDTO.getSessionId().toString(),
+                orderDTO.getScheduleId().toString(),
                 timeOut, TimeUnit.MINUTES);
 
         if (Boolean.FALSE.equals(ifAbsent)) {

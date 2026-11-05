@@ -1,12 +1,18 @@
 package com.akdhu.mvc.controller;
 
+import com.akdhu.model.model.util.Result;
+import com.akdhu.mvc.model.client.PayDTO;
 import com.akdhu.mvc.model.client.UserOrderDTO;
 import com.akdhu.mvc.service.OrderService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.HashMap;
 
 @Slf4j
 @RestController
@@ -15,9 +21,18 @@ public class OrderController {
     @Autowired
     OrderService orderService;
 
-    @PostMapping("/pay")
-    public void order(@RequestBody UserOrderDTO orderDTO){
+    @PostMapping("/buy")
+    public ResponseEntity<HashMap<String, Object>> order(@RequestBody UserOrderDTO orderDTO){
         log.info("下单请求进来了 ->{}",orderDTO.toString());
-        orderService.placeAndOrder(orderDTO);
+        Result<HashMap<String, Object>> result = orderService.placeAndOrder(orderDTO);
+        if (!result.isSucceed()) {
+            return ResponseEntity.status(result.getStatus()).body(result.getBackData());
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(result.getBackData());
+    }
+
+    @PostMapping("/pay")
+    public void pay(@RequestBody PayDTO clientDTO){
+        log.info("支付请求 ->{}",clientDTO);
     }
 }
