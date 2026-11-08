@@ -9,6 +9,7 @@ public class PayDTO {
     private Long userId;
     private String orderNum;
     private String payMethod;
+    private Integer scheduleId;
     private String[] seats;
     private BigDecimal totalPrice;
 

@@ -32,7 +32,12 @@ public class OrderController {
     }
 
     @PostMapping("/pay")
-    public void pay(@RequestBody PayDTO clientDTO){
+    public ResponseEntity<HashMap<String, Object>> pay(@RequestBody PayDTO clientDTO){
         log.info("支付请求 ->{}",clientDTO);
+        Result<HashMap<String, Object>> payResult = orderService.pay(clientDTO);
+        if (!payResult.isSucceed()) {
+            return ResponseEntity.status(payResult.getStatus()).body(payResult.getBackData());
+        }
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
 }

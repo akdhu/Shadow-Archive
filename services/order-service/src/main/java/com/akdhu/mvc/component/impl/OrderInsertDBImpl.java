@@ -78,8 +78,8 @@ public class OrderInsertDBImpl implements OrderInsertDB {
         try {
             log.info("插入座位表 ->{}", seatDTOS);
             seatMapper.insert(seatDTOS);
-//              将订单插入订单表
 
+//              将订单插入订单表
             OrderTableDTO orderTableDTO = BeanUtil.copyProperties(orderDTO, OrderTableDTO.class,"seats");
             String seatJson = objectMapper.writeValueAsString(orderDTO.getSeats());
             log.info("序列化座位 ->{}",seatJson);
