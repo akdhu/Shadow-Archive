@@ -5,14 +5,6 @@
 
     <!-- 座位网格 -->
     <div class="seat-map">
-      <!--X轴坐标 -->
-      <div class="seat-row header">
-        <span class="row-label"></span>
-        <div class="row-seats">
-          <span v-for="c in maxCols" :key="'col' + c" class="seat-cell col-idx">{{ c }}</span>
-        </div>
-      </div>
-
       <!-- Y轴坐标 -->
       <div v-for="row in layout" :key="row.name" class="seat-row">
         <span class="row-label">{{ row.name }}</span>
@@ -58,16 +50,6 @@ export default {
     max: {
       type: Number,
       default: 6,
-    },
-  },
-  computed: {
-    // 计算最大列数
-    maxCols() {
-      let max = 0;
-      this.layout.forEach((row) => {
-        if (row.seats.length > max) max = row.seats.length;
-      });
-      return max;
     },
   },
   methods: {
@@ -151,11 +133,6 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.col-idx {
-  color: #888888;
-  font-size: 11px;
 }
 
 .seat {

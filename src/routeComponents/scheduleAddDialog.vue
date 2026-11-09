@@ -6,12 +6,12 @@
     class="schedule-dialog"
     @closed="closed"
   >
-    <div v-if="film" class="dialog-film">
-      <img :src="film.cover_url" class="dialog-cover" />
+    <div v-if="movie" class="dialog-movie">
+      <img :src="movie.cover_url" class="dialog-cover" />
       <div>
-        <div class="dialog-film-title">{{ film.title }}</div>
-        <div class="dialog-film-meta">
-          {{ film.duration }} 分钟 · {{ film.release_year }}
+        <div class="dialog-movie-title">{{ movie.title }}</div>
+        <div class="dialog-movie-meta">
+          {{ movie.duration }} 分钟 · {{ movie.release_year }}
         </div>
       </div>
     </div>
@@ -36,6 +36,26 @@
           value-format="HH:mm"
           class="form-control"
         ></el-time-picker>
+      </el-form-item>
+
+      <el-form-item label="开售时间">
+        <el-date-picker
+          v-model="form.saleStartTime"
+          type="datetime"
+          placeholder="选择排片开售时间"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          class="form-control"
+        ></el-date-picker>
+      </el-form-item>
+
+      <el-form-item label="停售时间">
+        <el-date-picker
+          v-model="form.saleEndTime"
+          type="datetime"
+          placeholder="选择排片停售时间"
+          value-format="yyyy-MM-dd HH:mm:ss"
+          class="form-control"
+        ></el-date-picker>
       </el-form-item>
 
       <el-form-item label="放映影厅">
@@ -88,7 +108,7 @@ export default {
       type: Boolean,
       default: false,
     },
-    film: {
+    movie: {
       type: Object,
       default: () => null,
     },
@@ -103,6 +123,8 @@ export default {
       form: {
         date: "",
         time: "",
+        saleStartTime: "",
+        saleEndTime: "",
         hall: "",
         price: 35,
       },
@@ -133,6 +155,8 @@ export default {
       this.form = {
         date: "",
         time: "",
+        saleStartTime: "",
+        saleEndTime: "",
         hall: "",
         price: 35,
       };
@@ -141,21 +165,39 @@ export default {
       this.$emit("update:visible", false);
     },
     handleConfirm() {
-      const { date, time, hall } = this.form;
+      const { date, time, hall, saleStartTime, saleEndTime } = this.form;
       if (!date) return this.$message.warning("请选择放映日期");
       if (!time) return this.$message.warning("请选择放映时间");
+      if (!saleStartTime) return this.$message.warning("请选择排片开售时间");
+      if (!saleEndTime) return this.$message.warning("请选择排片停售时间");
       if (!hall) return this.$message.warning("请选择放映影厅");
       const price = Number(this.form.price);
       if (isNaN(price) || price < 0) {
         return this.$message.warning("请输入正确的票价");
       }
+      // 根据开售/停售时间计算排片状态：1=待售，2=开售，3=停售
+      const now = Date.now();
+      const start = new Date(saleStartTime).getTime();
+      const end = new Date(saleEndTime).getTime();
+      let status;
+      if (now < start) {
+        status = 1;
+      } else if (now >= start && now <= end) {
+        status = 2;
+      } else {
+        status = 3;
+      }
       // 向父组件提交排场数据
+      console.log("电影id",this.movie.id)
       this.$emit("confirm", {
-        filmId: this.film.id,
+        movieId: this.movie.id,
         date,
         time,
         hall,
         price,
+        saleStartTime,
+        saleEndTime,
+        status,
       });
     },
   },
@@ -180,7 +222,7 @@ export default {
   color: #aaa;
 }
 
-.schedule-dialog .dialog-film {
+.schedule-dialog .dialog-movie {
   display: flex;
   gap: 14px;
   padding: 12px;
@@ -196,11 +238,11 @@ export default {
   border-radius: 5px;
   border: 1px solid #ff5640b1;
 }
-.schedule-dialog .dialog-film-title {
+.schedule-dialog .dialog-movie-title {
   font-size: 16px;
   font-weight: 600;
 }
-.schedule-dialog .dialog-film-meta {
+.schedule-dialog .dialog-movie-meta {
   color: #888;
   font-size: 12px;
   margin-top: 6px;

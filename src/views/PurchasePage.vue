@@ -37,6 +37,12 @@
       <div class="section-title">选择场次</div>
       <div class="session-list">
         <div
+          v-if="sessions.length === 0"
+          class="no-session"
+        >
+          暂无任何场次
+        </div>
+        <div
           v-for="s in sessions"
           :key="s.id"
           class="session-item"
@@ -112,7 +118,7 @@ export default {
       maxSelect: 6,
       currentSession: null,
       selectedSeats: [], // 选中的座位ID数组
-      // TODO 场次数据：真实项目中应从后端接口获取，这里用示例数据
+      // 场次数据：真实项目中应从后端接口获取，这里用示例数据
       sessions: [],
     };
   },
@@ -130,7 +136,7 @@ export default {
       return;
     }
     this.loadFilm(id);
-    // TODO 从后端拉取Session数据
+    // 从后端拉取Session数据
     this.loadSessions();
   },
   methods: {
@@ -156,15 +162,40 @@ export default {
         });
     },
 
-    // HACK:暂用固定统一的一张座位图，多个场次共用同一份数据，方便先跑通界面
+    //  需要接入后端接口：GET /session/list?filmId={id}，获取当前影片的场次列表
+    // 响应数据模型（期望 res.data 为以下结构）：
+    // [
+    //   {
+    //     id: Number,                    // 场次ID
+    //     time: String,                  // 放映时间，如 "10:00"
+    //     hall: String,                  // 影厅名称，如 "巨幕厅"
+    //     price: Number,                 // 票价（元）
+    //     seatMap: [                     // 座位图
+    //       {
+    //         name: String,              // 排号，如 "A"
+    //         seats: (Object|null)[]     // 座位，{ id:'A1', status: 0|1 }；null 表示过道
+    //       }
+    //     ]
+    //   }
+    // ]
+    // status: 0 可选, 1 已售
+  
     loadSessions() {
-      // TODO 从后端拉取影院数据
-      this.sessions = [
-        { id: 1, time: "10:00", hall: "巨幕厅", price: 35, seatMap: SEAT_MAP },
-        { id: 2, time: "14:30", hall: "杜比厅", price: 42, seatMap: SEAT_MAP },
-        { id: 3, time: "19:20", hall: "4DX厅", price: 55, seatMap: SEAT_MAP },
-        { id: 4, time: "19:25", hall: "4DX厅", price: 55, seatMap: SEAT_MAP },
-      ];
+      // 待后端就绪后，改为请求：GET /session/list?filmId={id}，替换下方假数据
+      sendRequest.get("film/session/getSession", {
+        params: { movieId: this.$route.query.id },
+      }).then(res =>{
+        
+        if (res.status === 204) {
+          // 后端没有查询到任何排片场次
+          this.sessions = [];
+        } else {
+          this.sessions = res.data || [];
+        }
+      }).catch(err =>{
+        this.sessions = [];
+      });
+
     },
     selectSession(s) {
       if (this.currentSession && this.currentSession.id !== s.id) {
@@ -186,6 +217,22 @@ export default {
     removeSeat(seatId) {
       this.selectedSeats = this.selectedSeats.filter((id) => id !== seatId);
     },
+    // TODO 需要接入后端接口：POST /order/pay，提交购票订单
+    // 请求体数据模型：
+    // {
+    //   userId: Number,        // 用户ID
+    //   filmId: Number,        // 影片ID
+    //   scheduleId: Number,     // 场次ID
+    //   seats: String[],       // 选中座位ID，如 ["A1","B2"]
+    //   totalPrice: String     // 总价，如 "70.00"
+    // }
+    // 响应数据模型（期望 res.data）：
+    // {
+    //   orderId: Number,       // 订单ID
+    //   orderNum: String,      // 订单号（唯一编号），如 "202611051200001234"
+    //   status: Number         // 订单状态，如 0 = 待支付
+    // }
+    // 支付金额、订单信息存入支付页，购票成功后携带订单号跳转支付页
     buyTickets() {
       if (this.selectedSeats.length === 0) {
         this.$message.warning("请先选择座位");
@@ -194,19 +241,37 @@ export default {
       this.submitting = true;
       // ===== 在这里发送后端购票/下单请求 =====
       sendRequest
-        .post("order/pay", {
+        .post("order/buy", {
           userId: this.$authStore.userInfo && this.$authStore.userInfo.userId,
-          filmId: this.$route.query.id,
-          sessionId: this.currentSession.id,
+          movieId: this.$route.query.id,
+          scheduleId: this.currentSession.id,
           seats: this.selectedSeats,
           totalPrice: this.totalPrice,
         })
         .then((res) => {
-          this.$message.success("购票成功");
-          this.$router.back();
+        
+          const orderNum = (res.data && res.data.orderNum) || "";
+        
+          this.$message.success("下单成功，请前往支付");
+          this.$router.push({
+            path: "/paymentPage",
+            query: {
+              orderNum,          // 订单号
+              // 把本页已生成的订单信息一并带上，避免支付页重复请求
+              orderId: res.data && res.data.orderId,
+              movieId: this.$route.query.id,
+              filmTitle: this.film.title,
+              filmCover: this.film.cover_url,
+              sessionTime: this.currentSession.time,
+              scheduleId: this.currentSession.id,
+              sessionHall: this.currentSession.hall,
+              seats: JSON.stringify(this.selectedSeats),
+              totalPrice: this.totalPrice,
+            },
+          });
         })
         .catch(() => {
-          this.$message.error("购票失败");
+          this.$message.error("下单失败");
         })
         .finally(() => {
           this.submitting = false;
@@ -217,82 +282,6 @@ export default {
     },
   },
 };
-
-// ============TODO 固定假数据：座位图 ============
-// 待后续接入后端接口，用返回值替换 SEAT_MAP 即可。
-// 排(纵向/Y轴)：A~F；每排座号(横向/X轴)：1~10。
-// status: 0 可选, 1 已售。
-// 数据模型 [{ name:'A', seats:[{id:'A1',status:0}, null, ...] }]
-const SEAT_MAP = [
-  {
-    name: "A",
-    seats: [
-      { id: "A1", status: 0 },
-      { id: "A2", status: 0 },
-      { id: "A3", status: 0 },
-      { id: "A4", status: 0 },
-      { id: "A5", status: 0 },
-      { id: "A6", status: 0 },
-      { id: "A7", status: 0 },
-      { id: "A8", status: 0 },
-      { id: "A9", status: 0 },
-      { id: "A10", status: 0 },
-    ],
-  },
-  {
-    name: "B",
-    seats: [
-      { id: "B1", status: 0 },
-      { id: "B2", status: 0 },
-      { id: "B3", status: 0 },
-      null,
-      null,
-      { id: "B6", status: 0 },
-      { id: "B7", status: 0 },
-      { id: "B8", status: 0 },
-      { id: "B9", status: 0 },
-      { id: "B10", status: 0 },
-      { id: "B11", status: 0 },
-      { id: "B12", status: 0 },
-    ],
-  },
-];
-// const SEAT_MAP = (() => {
-//   const rowChars = "ABCDEFG"; // 排
-//   const colCount = 10; // 每排座位数
-//   // 固定已售座位，保证每次刷新排版一致
-//   const soldSet = new Set([
-//     "A3",
-//     "A4",
-//     "B6",
-//     "C2",
-//     "C9",
-//     "D5",
-//     "E1",
-//     "E8",
-//     "F4",
-//     "F7",
-//   ]);
-//   const rows = [];
-//   for (let r = 0; r < rowChars.length; r++) {
-//     const name = rowChars[r];
-//     const seats = [];
-//     for (let c = 1; c <= colCount; c++) {
-//       // 第 6 列留出过道
-//       if (c === 6) {
-//         seats.push(null);
-//         continue;
-//       }
-//       // 渲染座位数据
-//       seats.push({
-//         id: name + c,
-//         status: soldSet.has(name + c) ? 1 : 0,
-//       });
-//     }
-//     rows.push({ name, seats });
-//   }
-//   return rows;
-// })();
 </script>
 
 <style scoped>
@@ -448,6 +437,7 @@ const SEAT_MAP = [
   padding: 30px 0;
   border: 1px dashed #4a4242;
   border-radius: 8px;
+  width: 100%;
 }
 
 .checkout-bar {

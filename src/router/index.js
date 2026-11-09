@@ -1,5 +1,4 @@
 import VueRouter from 'vue-router'
-import authStore from '../authStore.js'
 
 const router = new VueRouter({
   routes: [
@@ -47,6 +46,12 @@ const router = new VueRouter({
       name: 'PurchasePage',
       path: '/purchasePage',
       component: () => import('../views/PurchasePage.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      name: 'PaymentPage',
+      path: '/paymentPage',
+      component: () => import('../views/PaymentPage.vue'),
       meta: { requiresAuth: true },
     },
     {

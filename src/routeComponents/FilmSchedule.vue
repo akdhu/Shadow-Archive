@@ -5,7 +5,9 @@
       <div class="schedule-header">
         <div class="header-left">
           <h2 class="page-title">排片管理</h2>
-          <span class="header-tip">点击「查看」展开已有排场，点击「新增」为该影片排片</span>
+          <span class="header-tip">
+            点击「查看」展开已有排场，点击「新增」为该影片排片
+          </span>
         </div>
         <div class="search-box">
           <el-input
@@ -27,7 +29,7 @@
 
       <!-- 影片表格 -->
       <el-table
-        :data="filmList"
+        :data="movieList"
         row-key="id"
         :expand-row-keys="expandedRows"
         class="film-table"
@@ -37,7 +39,7 @@
         <el-table-column type="expand">
           <template slot-scope="props">
             <schedule-expand-table
-              :film="props.row"
+              :movie="props.row"
               :schedules="scheduleMap[props.row.id] || []"
               @delete="removeSchedule"
             ></schedule-expand-table>
@@ -99,17 +101,22 @@
         </el-table-column>
       </el-table>
       <el-empty
-        v-if="filmList.length === 0"
+        v-if="movieList.length === 0"
         description="暂无影片"
         :image-size="80"
         class="empty-list"
       />
+      <div class="load-status" v-show="movieList.length > 0">
+        <span v-if="loadingMore">加载中…</span>
+        <span v-else-if="hasMore">↓ 上拉加载更多</span>
+        <span v-else>— 没有更多了 —</span>
+      </div>
     </div>
 
     <!-- 新增排片弹窗 -->
     <schedule-add-dialog
       :visible.sync="dialogVisible"
-      :film="currentFilm"
+      :movie="currentMovie"
       :submitting="submitting"
       @confirm="submitSchedule"
     ></schedule-add-dialog>
@@ -121,53 +128,52 @@ import sendRequest from "@/router/request";
 import scheduleExpandTable from "@/routeComponents/scheduleExpandTable.vue";
 import scheduleAddDialog from "@/routeComponents/scheduleAddDialog.vue";
 
-// ============TODO 固定假数据：座位图 ============
-const SEAT_MAP = [
-  {
-    name: "A",
-    seats: [
-      { id: "A1", status: 0 },
-      { id: "A2", status: 0 },
-      { id: "A3", status: 0 },
-      { id: "A4", status: 0 },
-      { id: "A5", status: 0 },
-    ],
-  },
-  {
-    name: "B",
-    seats: [
-      { id: "B1", status: 0 },
-      { id: "B2", status: 0 },
-      { id: "B3", status: 0 },
-      { id: "B4", status: 0 },
-      { id: "B5", status: 0 },
-    ],
-  },
-];
-
-const HALLS = ["巨幕厅", "杜比厅", "4DX厅", "IMAX厅"];
-
 export default {
   name: "FilmSchedule",
   components: { scheduleExpandTable, scheduleAddDialog },
   data() {
     return {
-      filmList: [],
+      movieList: [],
       scheduleMap: {},
       expandedRows: [],
       searchKeyword: "",
-      currentFilm: null,
+      currentMovie: null,
       dialogVisible: false,
       submitting: false,
+      // 分页 / 加载更多相关
+      currentPage: 1,
+      pageSize: 10,
+      totalPages: 1,
+      loadingMore: false,
+      hasMore: true,
     };
   },
   computed: {},
   created() {
-    this.loadFilms(1);
+    window.addEventListener("scroll", this.onScroll);
+    this.loadMovies(1);
+  },
+  // 页面销毁时移除滚动监听，避免内存泄漏
+  destroyed() {
+    window.removeEventListener("scroll", this.onScroll);
   },
   methods: {
     /**
-     * TODO 从后端拉取影片列表，目前接口未就绪时回退到假数据 FAKE_FILMS
+     * 滚动到页面底部时触发下一页加载
+     */
+    onScroll() {
+      if (this.loadingMore || !this.hasMore) return;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const scrollTop =
+        document.documentElement.scrollTop || document.body.scrollTop;
+      const clientHeight = document.documentElement.clientHeight;
+      // 距离底部不足 80px 时触发加载下一页
+      if (scrollTop + clientHeight >= scrollHeight - 20) {
+        this.loadMovies(this.currentPage + 1, true);
+      }
+    },
+    /**
+     * 从后端拉取影片列表
      *
      * 后端数据模型（film/getFilmList 或 film/searchFilms，均可分页）：
      * {
@@ -186,60 +192,57 @@ export default {
      *   totalPages: number             // 总页数
      * }
      */
-    loadFilms(page) {
+    loadMovies(page, append = false) {
       const keyword = this.searchKeyword.trim();
-      // TODO 搜索时走 film/searchFilms 接口，否则走 film/getFilmList 接口
-      const url = keyword ? "film/searchFilms" : "film/getFilmList";
+      // 搜索时走 film/searchFilms 接口，否则走 film/getFilmList 接口
+      const url = keyword
+        ? "film/scheduled/searchFilms"
+        : "film/schedule/getFilmList";
       const params = keyword ? { page, q: keyword } : { page };
+      if (page > 1) this.loadingMore = true;
       sendRequest
         .get(url, { params })
         .then((res) => {
-          this.filmList = res.data.content || [];
+          const content = res.data.content || [];
+          // 判断是否是分页加载的请求，拼接或者直接赋值
+          this.movieList = append ? this.movieList.concat(content) : content;
+
+          this.totalPages =
+            res.data.totalPages != null ? res.data.totalPages : 1;
+          this.currentPage = page;
+          this.hasMore = page < this.totalPages;
         })
-        .catch(() => {
-          // TODO 接入后端后删除此行，仅作无后端时的假数据回退
-          this.filmList = keyword
-            ? FAKE_FILMS.filter((f) => f.title.includes(keyword))
-            : FAKE_FILMS;
+        .catch(() => {})
+        .finally(() => {
+          this.loadingMore = false;
         });
     },
     /**
-     * TODO 从后端拉取某部影片的排场数据，目前用假数据兜底生成
+     * 从后端拉取某部影片的所有排场
      *
      * 后端数据模型（按 filmId 拉取该影片所有排场）：
      * {
      *   id: number,              // 排场 id
-     *   filmId: number,          // 影片 id
+     *   movieId: number,          // 影片 id
      *   date: string,            // 放映日期 yyyy-MM-dd
      *   time: string,            // 放映时间 HH:mm
      *   hall: string,            // 影厅名称
      *   price: number,           // 票价（元）
-     *   seatMap: [               // 座位图
-     *     {
-     *       name: string,        // 排号，如 A
-     *       seats: [             // 该排座位（null 表示过道）
-     *         { id: string, status: number }   // id 如 A1，status 0可售/1已售
-     *       ]
-     *     }
-     *   ]
+     *   remaining: number        // 余座
      * }
+     * 座位图（seatMap）不作为排场的一部分下发，仅供购票页按场次单独请求渲染。
      */
-    loadSchedules(filmId) {
-      if (this.scheduleMap[filmId]) return;
-      // 假数据：为任意影片稳定生成几条排场，保证「查看」后能看到数据
-      const list = [];
-      for (let i = 0; i < 2; i++) {
-        list.push({
-          id: filmId * 100 + i,
-          filmId,
-          date: `2026-10-${String(20 + i).padStart(2, "0")}`,
-          time: i === 0 ? "10:00" : "14:30",
-          hall: HALLS[(i + (filmId % 4)) % HALLS.length],
-          price: 30 + ((i + (filmId % 4)) % 5) * 5,
-          seatMap: SEAT_MAP,
-        });
-      }
-      this.$set(this.scheduleMap, filmId, list);
+    loadSchedules(movieId) {
+      if (this.scheduleMap[movieId]) return;
+      sendRequest
+        .get("film/schedule/getScheduleds", {
+          params: { movieId: movieId },
+        })
+        .then((res) => {
+          // res.data 为当前影片的排场数组
+          this.$set(this.scheduleMap, movieId, res.data || []);
+        })
+        .catch(() => {});
     },
     // 点击「查看」/「收起」切换展开
     toggleExpand(row) {
@@ -263,10 +266,10 @@ export default {
       return this.expandedRows.includes(id);
     },
     openDialog(row) {
-      this.currentFilm = row;
+      this.currentMovie = row;
       this.dialogVisible = true;
     },
-    removeSchedule(film, s) {
+    removeSchedule(movie, s) {
       this.$confirm(
         `确定删除该场次（${s.date} ${s.time} · ${s.hall}）吗？`,
         "提示",
@@ -278,33 +281,37 @@ export default {
       )
         .then(() => {
           // TODO 调用后端删除接口（如 schedule/delete），传排场 id = s.id
-          const list = this.scheduleMap[film.id] || [];
+          const list = this.scheduleMap[movie.id] || [];
           this.$set(
             this.scheduleMap,
-            film.id,
+            movie.id,
             list.filter((item) => item.id !== s.id)
           );
           this.$message.success("删除成功");
         })
         .catch(() => {});
     },
+    // TODO 提交排片
     submitSchedule(data) {
+      console.log("新增排场");
       this.submitting = true;
-      // ===== TODO 在这里发送后端排片/新增接口（如 schedule/add），提交 data 对象 =====
       sendRequest
-        .post("schedule/add", data)
-        .then(() => {
-          const list = this.scheduleMap[data.filmId] || [];
+        .post("film/schedule/addSchedule", data)
+        .then((res) => {
+          const resp = res.data || {};
+          // 以后端返回为准，缺失时回退到提交参数
+          const movieId = resp.movieId != null ? resp.movieId : data.movieId;
+          const list = this.scheduleMap[movieId] || [];
           list.push({
-            id: Date.now(),
-            filmId: data.filmId,
-            date: data.date,
-            time: data.time,
-            hall: data.hall,
-            price: data.price,
-            seatMap: SEAT_MAP,
+            id: resp.id,
+            filmId: resp.filmId != null ? resp.filmId : movieId,
+            date: resp.date != null ? resp.date : data.date,
+            time: resp.time != null ? resp.time : data.time,
+            hall: resp.hall != null ? resp.hall : data.hall,
+            price: resp.price != null ? resp.price : data.price,
+            remaining: resp.remaining != null ? resp.remaining : 0,
           });
-          this.$set(this.scheduleMap, data.filmId, list);
+          this.$set(this.scheduleMap, movieId, list);
           this.$message.success("排片成功");
           this.dialogVisible = false;
         })
@@ -478,5 +485,11 @@ export default {
 
 .empty-list {
   background-color: transparent;
+}
+.load-status {
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+  padding: 16px 0 4px;
 }
 </style>

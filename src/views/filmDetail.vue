@@ -363,7 +363,7 @@ export default {
           this.comment.commentPage = res.data.pages;
           this.comment.hasNext = res.data.hasNext;
           this.comment.commentCurr = res.data.current;
-        })
+        }).catch(()=>{})
         .finally(() => {
           this.comment.loading = false;
         });

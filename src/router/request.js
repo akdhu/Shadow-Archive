@@ -24,7 +24,7 @@ sendRequest.interceptors.request.use((config) => {
 
 sendRequest.interceptors.response.use(
     (res) => {
-        if (res.status !== 200) {
+        if (res.status !== 200 && res.status !== 204) {
             return Promise.reject(new Error("请求失败"));
         }
 

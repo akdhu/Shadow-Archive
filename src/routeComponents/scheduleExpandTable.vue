@@ -25,7 +25,8 @@
             <td>
               <span class="sched-price">￥{{ s.price }}</span>
             </td>
-            <td class="sched-left">{{ availableCount(s.seatMap) }} 座</td>
+            <!-- 余座为后端下发的数值字段，无需再依赖座位图统计 -->
+            <td class="sched-left">{{ s.remaining }} 座</td>
             <td>
               <el-button
                 class="del-btn"
@@ -59,19 +60,6 @@ export default {
     schedules: {
       type: Array,
       default: () => [],
-    },
-  },
-  methods: {
-    // 统计某座位图中可选座位数
-    availableCount(seatMap) {
-      if (!seatMap) return 0;
-      let count = 0;
-      seatMap.forEach((row) => {
-        row.seats.forEach((seat) => {
-          if (seat && seat.status === 0) count++;
-        });
-      });
-      return count;
     },
   },
 };
