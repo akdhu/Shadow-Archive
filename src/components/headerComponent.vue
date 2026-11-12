@@ -38,6 +38,8 @@
       <el-submenu id="login" index="4" v-else>
         <template slot="title">{{ userName }}</template>
         <el-menu-item index="4-1">退出登录</el-menu-item>
+      
+        <el-menu-item index="4-2">我的订单</el-menu-item>
       </el-submenu>
     </el-menu>
   </div>
@@ -80,6 +82,7 @@ export default {
         "3-1": "/filmManagement",
         "3-2": "/filmSchedule",
         4: "/Login",
+        "4-2": "/order",
       };
       this.$router.push(routeMap[key]).catch(() => {});
     },

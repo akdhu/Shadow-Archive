@@ -59,6 +59,12 @@ const router = new VueRouter({
       path: '/filmDetail/:id',
       component: () => import('../views/filmDetail.vue'),
       meta: { requiresAuth: false },
+    },
+    {
+      name: 'MyOrder',
+      path: '/order',
+      component: () => import('../views/myOrder.vue'),
+      meta: { requiresAuth: true },
     }
   ]
 });

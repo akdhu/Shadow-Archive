@@ -280,7 +280,15 @@ export default {
         }
       )
         .then(() => {
-          // TODO 调用后端删除接口（如 schedule/delete），传排场 id = s.id
+          //  调用后端删除接口
+          sendRequest
+            .delete("film/schedule/delete", { params: { scheduleID: s.id } })
+            .then(() => {
+              this.$message.success("删除成功");
+            })
+            .catch(() => {
+              this.$message.error("删除失败");
+            });
           const list = this.scheduleMap[movie.id] || [];
           this.$set(
             this.scheduleMap,
@@ -291,7 +299,7 @@ export default {
         })
         .catch(() => {});
     },
-    // TODO 提交排片
+    //  提交排片
     submitSchedule(data) {
       console.log("新增排场");
       this.submitting = true;
