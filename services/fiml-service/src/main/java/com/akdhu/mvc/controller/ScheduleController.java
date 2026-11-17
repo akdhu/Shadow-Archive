@@ -37,4 +37,10 @@ public class ScheduleController {
             return ResponseEntity.status(result.getStatus()).body(result.getBackData());
         }
     }
+
+    @DeleteMapping("/schedule/delete")
+    public void delSchedule(@RequestParam Integer scheduleID){
+        log.info("删除排场:{}",scheduleID);
+        schedule.delete(scheduleID);
+    }
 }

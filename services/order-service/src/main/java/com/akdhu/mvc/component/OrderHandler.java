@@ -91,7 +91,7 @@ public class OrderHandler {
                             );
                             log.info("消息{}已处理", rec.getId());
                         } catch (Exception e) {
-                            log.error("订单处理失败，消息id:{}", rec.getId());
+                            log.error("订单处理失败，消息id:{}\n原因:{}", rec.getId(),e.getCause().toString());
                         }
                     });
 

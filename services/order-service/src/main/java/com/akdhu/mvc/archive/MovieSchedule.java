@@ -156,7 +156,9 @@ public class MovieSchedule {
         }
         return scheduleDTOS;
     }
-
+    /*
+    * 设置归档线
+    * */
     @NonNull
     private static java.util.Date getArchiveLine() {
         LocalDate today = LocalDate.now();

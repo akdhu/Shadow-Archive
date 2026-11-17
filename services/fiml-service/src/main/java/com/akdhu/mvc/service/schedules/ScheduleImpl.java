@@ -1,6 +1,7 @@
 package com.akdhu.mvc.service.schedules;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.akdhu.model.model.constants.BusinessCodeConstant;
 import com.akdhu.model.model.util.Result;
 import com.akdhu.mvc.dao.database.HallMapper;
 import com.akdhu.mvc.dao.database.MovieScheduleMapper;
@@ -9,6 +10,7 @@ import com.akdhu.mvc.model.db.HallDTO;
 import com.akdhu.mvc.model.db.schedule.MovieScheduleDTO;
 import com.akdhu.mvc.model.db.schedule.SechdulesWithTicketsDTO;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,12 +21,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
-import static com.akdhu.model.model.constants.BusinessCodeConstant.REQUEST_DATA_FORMAT_ERR;
 import static com.akdhu.mvc.constannts.Constant.SCHEDULED_GET_LIST;
 
 @Slf4j
@@ -50,14 +52,14 @@ public class ScheduleImpl implements Schedule {
 
         log.info("校验客户端数据合法性");
         if (BeanUtil.hasNullField(clientDto, null)) {
-            returnInfoMap.put("business", REQUEST_DATA_FORMAT_ERR);
+            returnInfoMap.put("business", BusinessCodeConstant.PARAM_ERR);
             returnInfoMap.put("message", "客户端数据缺失或者为空");
             return Result.fail(HttpStatus.BAD_REQUEST, returnInfoMap);
         }
         MovieScheduleDTO movieSchedule = BeanUtil.copyProperties(clientDto, MovieScheduleDTO.class);
 
 
-        log.info("查询影厅对应id");
+
         // 查询影厅对应的id后插入
         HallDTO hall = hallMapper.selectOne(
                 new LambdaQueryWrapper<HallDTO>()
@@ -65,7 +67,11 @@ public class ScheduleImpl implements Schedule {
         );
 
         // TODO 空判断
-
+/*        if (BeanUtil.hasNullField(hall)) {
+            log.error("获取影厅错误");
+            returnInfoMap.put("businessCode",)
+            return Result.
+        }*/
         log.info("查询影厅对应id -> {}",hall.getId());
 
         movieSchedule.setHallId(hall.getId());
@@ -93,7 +99,12 @@ public class ScheduleImpl implements Schedule {
 
         log.info("查询数据库");
 
-        List<SechdulesWithTicketsDTO> schedulesWithTickets = movieScheduleMapper.getSechdulesWithTickets(movieId);
+        List<SechdulesWithTicketsDTO> schedulesWithTickets = movieScheduleMapper.getSchedulesWithTickets(movieId);
+
+        // 过滤开场时间
+        LocalDateTime now = LocalDateTime.now();
+        schedulesWithTickets
+                = schedulesWithTickets.stream().filter(s -> now.isBefore(s.getSaleEndTime())).toList();
 
         log.info("建立缓存");
 
@@ -112,5 +123,27 @@ public class ScheduleImpl implements Schedule {
 
         return schedulesWithTickets;
 
+    }
+
+    @Override
+    public Result<HashMap<String, Object>> delete(Integer scheduleID) {
+        HashMap<String, Object> resultMap = new HashMap<>();
+        if (null == scheduleID) {
+            log.error("请求参数错误");
+            resultMap.put("businessCode", BusinessCodeConstant.PARAM_ERR);
+            resultMap.put("msg","无法获取请求参数");
+            return Result.fail(HttpStatus.BAD_REQUEST,resultMap);
+        }
+        log.info("更新状态为0:下架");
+        int affectRow = movieScheduleMapper.update(
+                new LambdaUpdateWrapper<MovieScheduleDTO>()
+                        .set(MovieScheduleDTO::getStatus, 0)
+                        .eq(MovieScheduleDTO::getId, scheduleID)
+        );
+        if (0 == affectRow) {
+            log.error("更新状态失败，影响行数:{}",affectRow);
+            return Result.fail(HttpStatus.NOT_FOUND);
+        }
+        return Result.ok();
     }
 }

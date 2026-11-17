@@ -23,10 +23,16 @@ public class Constant {
 
     public static final String SESSION_GET = "session:get:";
 
+    public static final String STATUS_CHANGE = "session:status"; // 过期排场分布式锁
+
+    public static final String SESSION_INFO = "order:session:status:"; // 预热场次信息
+
+    public static final String REMAIN_SEATS_KEY = "order:remain:seats:"; // 座位总数
 
     public static final String FILM_DETAILS = "details:";
 
     public static final String COVER_IMG_PATH = "CoverImg";
+
 
 
 

@@ -1,4 +1,4 @@
-package com.akdhu.mvc.service;
+package com.akdhu.mvc.service.mission;
 
 import cn.hutool.core.bean.BeanUtil;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;

@@ -12,4 +12,6 @@ public interface Schedule {
     Result<HashMap<String, Object>> put(AddScheduleDTO clientDto);
 
     List<SechdulesWithTicketsDTO> get(Long movieId);
+
+    Result<HashMap<String, Object>> delete(Integer scheduleID);
 }

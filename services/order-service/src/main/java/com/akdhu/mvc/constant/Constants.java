@@ -20,6 +20,13 @@ public class Constants {
 
     public static final String CONSUMER_CONVERT_NAME = "order-convert-consumer";
 
+    public static final String GET_ORDER = "order:get:";
+
+    public static final String RESOLVE_PREHEAT_LOCK  = "order:preheat:lock:"; // 预热兜底分布式锁
+
+    public static final String SESSION_INFO = "order:session:status:"; // 预热场次信息
+
+
     /*
     * 归档实现静态变量
     * */

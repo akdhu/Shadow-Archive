@@ -6,6 +6,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Data
@@ -16,6 +17,7 @@ public class SechdulesWithTicketsDTO {
     private Long movieId;
     private LocalDate date;
     private LocalTime time;
+    private LocalDateTime saleEndTime;
     private BigDecimal price;
     // hall 表
     private String hall;

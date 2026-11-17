@@ -11,4 +11,6 @@ public interface OrderService {
     Result<HashMap<String, Object>> placeAndOrder(UserOrderDTO orderDTO);
 
     Result<HashMap<String, Object>> pay(PayDTO clientDTO);
+
+    String createOrderNum(long orOperation);
 }

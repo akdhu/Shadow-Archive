@@ -14,14 +14,17 @@ public interface MovieScheduleMapper extends BaseMapper<MovieScheduleDTO> {
                    movie_id,
                    date,
                    time,
+                   ms.sale_end_time,
                    ms.price,
                    hall.name AS hall,
                    hall.total_seats - COUNT(ss.schedule_id) AS remaining
             FROM movie_schedule AS ms
                      LEFT JOIN hall ON ms.hall_id = hall.id
                      LEFT JOIN schedule_seat as ss ON schedule_id = ms.id
-            WHERE ms.movie_id = #{movieId}
+            WHERE ms.movie_id = #{movieId} AND sale_end_time > NOW()
             GROUP BY ms.id, movie_id, date, time, ms.price, hall.name
             """)
-    List<SechdulesWithTicketsDTO> getSechdulesWithTickets(Long movieId);
+    List<SechdulesWithTicketsDTO> getSchedulesWithTickets(Long movieId);
+
+
 }

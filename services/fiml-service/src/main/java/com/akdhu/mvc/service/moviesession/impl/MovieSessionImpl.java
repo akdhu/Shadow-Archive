@@ -55,6 +55,8 @@ public class MovieSessionImpl implements MovieSession {
         }
         log.info("缓存穿透查询数据库");
 
+        // TODO 加锁
+
         log.info("查询场次数据和座位模板");
 
         List<SessionWithSeatMapDTO> sessionWithSeatMapDTO = sessionMapper.selectSession(movieId);
