@@ -104,7 +104,7 @@ public class OrderServiceImpl implements OrderService {
         resultMap.put("orderNum", orderNum);
         log.info("生成订单号 ->{}", orderNum);
 
-        // 丢到消息队列
+/*        // TODO 丢到消息队列
         log.info("加入消息队列落库");
         orderDTO.setOrderNum(orderNum);
 
@@ -120,7 +120,8 @@ public class OrderServiceImpl implements OrderService {
 
         redisTemplate.opsForStream().add(Constants.ORDER_QUEUE_KEY, orderJsonMap);
 
-        return Result.ok(resultMap);
+        return Result.ok(resultMap);*/
+        return null;
 
     }
 
@@ -232,7 +233,7 @@ public class OrderServiceImpl implements OrderService {
         return Result.fail(HttpStatus.CONFLICT, resultMap);
     }
 
-    /*
+    /**
      * 自旋枪锁骨架
      * return null成功 非null=业务失败返回Result
      * */
@@ -271,12 +272,12 @@ public class OrderServiceImpl implements OrderService {
 
 
 
-    /*
+    /**
      * 抢座失败动作选择器
      *
-     * @param 脚本返回值
+     * @param resultCode 脚本返回值
      * @return 抢座失败执行的动作
-     * @return null 抢座失败原因 -> 未开售/已售罄
+     * @return  null 抢座失败原因 -> 未开售/已售罄
      * */
 
     private Supplier<Result<HashMap<String, Object>>> selectHandle(int resultCode, int scheduleId, HashMap<String, Object> resultInfo) {
@@ -387,174 +388,8 @@ public class OrderServiceImpl implements OrderService {
         return null;
     }
 
-/*
-    @Nullable
-    private Result<HashMap<String, Object>> rebuildSession(UserOrderDTO orderDTO, HashMap<String, Object> resultMap, ArrayList<String> luaKey, String seat_json, String now) {
-        try {
-            for (int i = 0; i < 10; i++) { // 没抢到锁自旋10次重试
-
-                String threadId = String.valueOf(Thread.currentThread().threadId());
-                log.info("获取分布式锁:{}", threadId);
-                Boolean redisLock = redisTemplate.opsForValue().setIfAbsent(
-                        Constants.RESOLVE_PREHEAT_LOCK + orderDTO.getScheduleId(),
-                        threadId,
-                        5L, TimeUnit.MINUTES);
 
 
-                if (Boolean.TRUE.equals(redisLock)) { // 抢到锁执行预热
-                    Result<HashMap<String, Object>> CONFLICT =
-                            preHeatSession(orderDTO, resultMap);
-                    if (CONFLICT != null) return CONFLICT;
-
-                } else {
-                    log.info("其他线程正在执行场次预热，线程睡眠2/s");
-                    Thread.sleep(Duration.ofSeconds(2L)); // 没有抢到锁先睡2秒
-                }
-
-                // 重试抢座
-                Long resnatch = redisTemplate.execute(PREEMPTION_SEAT, luaKey, seat_json, now);
-
-                if (1 == resnatch) { // 场次已预热成功
-                    log.info("场次预热成功");
-                    break;
-                }
-
-            }
-        } catch (Exception e) {
-            log.error("场次预热失败原因:{}", e.getMessage());
-            throw new RuntimeException();
-        }
-        return null;
-    }
-*/
-
-/*
-    @Nullable
-    private Result<HashMap<String, Object>> rebuildSeats(HashMap<String, Object> resultMap, Integer scheduleId, ArrayList<String> luaKey, String seat_json, String now) {
-        try {
-            for (int i = 0; i < 10; i++) { // 自旋抢锁
-                String lockThread = String.valueOf(Thread.currentThread().threadId());
-                log.info("请求锁threadId:{}", lockThread);
-                String lockKey = Constants.RESOLVE_PREHEAT_LOCK + scheduleId;
-
-                Boolean lock = redisTemplate.opsForValue().setIfAbsent(
-                        lockKey,
-                        lockThread, 5L, TimeUnit.MINUTES);
-
-
-                if (Boolean.TRUE.equals(lock)) { // 抢到锁
-                    try {
-                        log.info("查询余座总数");
-                        RebuildCacheForOrderDTO remainSeat = rebuildCacheMapper.buildSeat(scheduleId);
-
-                        if (remainSeat == null || 0 == remainSeat.getRemainSeat()) {
-                            log.warn("座位已售罄");
-                            resultMap.put("businessCode", BusinessCodeConstant.PREEM_FAIL);
-                            resultMap.put("msg", "抢座失败，座位已售罄");
-                            return Result.fail(HttpStatus.CONFLICT, resultMap);
-                        }
-
-                        log.info("重建余座缓存");
-                        redisTemplate.opsForValue().set(Constants.REMAIN_SEATS_KEY + scheduleId,
-                                String.valueOf(remainSeat.getRemainSeat()));
-                    } finally {
-                        String unLockThread = String.valueOf(Thread.currentThread().threadId());
-                        log.info("释放锁threadId:{}", unLockThread);
-                        List<String> key = List.of(lockKey);
-                        Long unLockR = redisTemplate.execute(UNLOCK, key, unLockThread);
-
-                        if (0 == unLockR) {
-                            log.info("锁已被其他线程持有，跳过释放");
-                        }
-                    }
-                } else {
-                    Thread.sleep(Duration.ofSeconds(2L));
-                }
-
-                // 重试抢座
-                Long resnatch = redisTemplate.execute(PREEMPTION_SEAT, luaKey, seat_json, now);
-
-                if (1 == resnatch) {
-                    log.info("余座重建成功");
-                    break;
-                }
-
-            }
-        } catch (Exception e) {
-            log.error("余座缓存重建失败原因:{}", e.getMessage());
-            throw new RuntimeException(e);
-        }
-        return null;
-    }
-*/
-
-    /*
-     * 查询场次 -> 售出权判断 -> 执行预热
-     * */
-/*    @Nullable
-    private Result<HashMap<String, Object>> preHeatSession(UserOrderDTO orderDTO, HashMap<String, Object> resultMap) {
-        try {
-            log.info("查询该场次的排场信息");
-            PreHeatDTO preHeatDTO = preHeatMapper.selectSellById(orderDTO.getScheduleId());
-
-
-            if (null == preHeatDTO) {
-                log.warn("场次:{}未开售或已开场", orderDTO.getScheduleId());
-                resultMap.put("businessCode", BusinessCodeConstant.PREEM_FAIL);
-                resultMap.put("msg", "场次未开售或已开场");
-                return Result.fail(HttpStatus.CONFLICT, resultMap);
-            }
-
-            // 判断是否可以出售
-            Result<HashMap<String, Object>> CONFLICT = computeTime(orderDTO, resultMap, preHeatDTO);
-            if (CONFLICT != null) return CONFLICT;
-
-
-            //  执行预热
-            log.info("开始预热售卖信息");
-            redisTemplate.executePipelined((RedisCallback<Object>) c -> {
-                // 转换时间
-                ZoneId zoneId = ZoneId.systemDefault();
-                long startTime = preHeatDTO.getSaleStartTime().atZone(zoneId).toEpochSecond();
-                long endTime = preHeatDTO.getSaleEndTime().atZone(zoneId).toEpochSecond();
-
-
-                String endTimeStr = String.valueOf(endTime);
-                String stratTimeStr = String.valueOf(startTime);
-                HashMap<String, String> map = new HashMap<>();
-                map.put("status", preHeatDTO.getStatus().toString());
-                map.put("saleStartTime", stratTimeStr);
-                map.put("saleEndTime", endTimeStr);
-
-
-                String sessionInfo = Constants.SESSION_INFO + preHeatDTO.getId();
-                redisTemplate.opsForHash().putAll(sessionInfo, map); // 开售信息
-
-                long ttlSeconds = (endTime - System.currentTimeMillis() / 1000) + 60; // +60秒缓冲时间
-                redisTemplate.expire(sessionInfo, Duration.ofSeconds(ttlSeconds));
-                log.info("预热开售信息TTL/s:{}", ttlSeconds);
-
-
-                log.info("预热场次总座位");
-                redisTemplate.opsForValue().set(Constants.REMAIN_SEATS_KEY + preHeatDTO.getId(),
-                        String.valueOf(preHeatDTO.getTotalSeats()),
-                        Duration.ofSeconds(ttlSeconds));
-                return null;
-            });
-
-        } finally {
-            log.info("释放锁");
-            List<String> lockKey = Arrays.asList(Constants.RESOLVE_PREHEAT_LOCK + orderDTO.getScheduleId());
-            String curThread = String.valueOf(Thread.currentThread().threadId());
-
-
-            Long execute = redisTemplate.execute(UNLOCK, lockKey, curThread);
-            if (0 == execute) {
-                log.warn("锁已被其他线程持有跳过释放");
-            }
-        }
-        return null;
-    }*/
 
 
     @Nullable

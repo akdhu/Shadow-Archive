@@ -1,3 +1,4 @@
+import com.akdhu.model.model.util.Result;
 import com.akdhu.mvc.OrderServiceApplication;
 import com.akdhu.mvc.model.client.UserOrderDTO;
 import com.akdhu.mvc.service.impl.OrderServiceImpl;
@@ -28,12 +29,22 @@ public class preeSeatTest {
     }
 
     @Test
+    public void hashCodeTest(){
+        int i = "流浪".hashCode();
+        int bitCompute = i & 0x7fffffff;
+        int arrayCompute = i & 0x7fffffff % 256;
+        System.out.println("hashCode"+i);
+        System.out.println("bit"+bitCompute);
+        System.out.println("array"+arrayCompute);
+    }
+
+    @Test
     void testSeatStatus(){
         service.rebuildSeatStatus(11);
     }
 
     // ========== 可调参数 ==========
-    private static final int THREADS = 50;              // 并发线程数
+    private static final int THREADS = 60;              // 并发线程数
     private static final int REQUESTS_PER_THREAD = 1;  // 每线程请求数
     private static final long BASE_USER_ID = 10000L;    // 起始 userId(避免幂等冲突)
     private static final int SCHEDULE_ID = 11;          // 目标场次
@@ -69,7 +80,7 @@ public class preeSeatTest {
                     HashMap<String, Object> resultMap = new HashMap<>();
                     long begin = System.nanoTime();
                     try {
-                        var result = service.placeAndOrder(dto);
+                        Result<HashMap<String, Object>> result = service.placeAndOrder(dto);
                         long costNanos = System.nanoTime() - begin;
                         delaySum.addAndGet(costNanos);
                         maxDelay.accumulateAndGet(costNanos, Math::max);

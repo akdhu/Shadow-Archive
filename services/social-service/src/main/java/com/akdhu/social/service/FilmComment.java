@@ -4,7 +4,7 @@ import com.akdhu.social.model.client.ClientPutCommentDTO;
 import com.akdhu.social.model.db.PageCommentDTO;
 
 public interface FilmComment {
-    PageCommentDTO getComment(Long id, int page);
+    PageCommentDTO getComment(long id, int page);
 
     void putComment(ClientPutCommentDTO clientDTO);
 }

@@ -3,7 +3,7 @@ import com.akdhu.mvc.model.es.ESScheduledDTO;
 import com.akdhu.mvc.model.es.ESSearchResultDTO;
 import com.akdhu.mvc.model.es.ESSuggestionDTO;
 import com.akdhu.mvc.service.movielist.search.getfilm.SearchKeyWord;
-import com.akdhu.mvc.service.movielist.search.paging.ESSearchPaging;
+import com.akdhu.mvc.service.movielist.search.paging.impl.ESSearchPaging;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import java.util.List;
