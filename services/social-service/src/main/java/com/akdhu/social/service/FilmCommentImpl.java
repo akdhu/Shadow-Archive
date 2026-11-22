@@ -65,8 +65,25 @@ public class FilmCommentImpl implements FilmComment {
             String lockKey = id + ":" + page;
             pageCommentDTO = LOCKS.lockModel(lockKey, 2L, TimeUnit.SECONDS, () -> rebuildCache(id, page));
             if (null != pageCommentDTO) break;
-        } while (System.currentTimeMillis() < overTime);
 
+            log.info("枪锁失败，查看缓存是否重建完毕");
+            String checkAgain = stringRedis.opsForValue().get(CommentConstants.COMMENT_CATCH + id + ":" + page);
+            if (null != checkAgain) {
+                log.info("缓存重建完毕，返回数据");
+                try {
+                    pageCommentDTO = jsonMapper.readValue(checkAgain, new TypeReference<PageCommentDTO>() {
+                    });
+                    break;
+                } catch (JsonProcessingException e) {
+                    log.error("PageCommentDTO反序列化失败");
+                    throw new RuntimeException(e);
+                }
+            }
+
+        } while (System.currentTimeMillis() < overTime);
+        if (null == pageCommentDTO) {
+            log.warn("缓存重建等待超时");
+        }
         return pageCommentDTO;
     }
 

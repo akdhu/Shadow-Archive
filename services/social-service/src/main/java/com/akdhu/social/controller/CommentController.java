@@ -22,6 +22,9 @@ public class CommentController {
     public ResponseEntity<PageCommentDTO> getComment(Long id, int page){
         log.info("请求进来了");
         PageCommentDTO comments = filmComment.getComment(id, page);
+        if (null == comments) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        }
         return ResponseEntity.status(HttpStatus.OK).body(comments);
     }
 
