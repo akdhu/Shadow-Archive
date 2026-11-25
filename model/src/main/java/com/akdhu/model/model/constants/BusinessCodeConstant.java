@@ -13,9 +13,9 @@ public class BusinessCodeConstant {
 
     public static final int TOKEN_OUT_OF_TIME_ERR = 40104; // token过期
 
+    public static final int USER_UNAUTHENTICATED = 40105; // 请求用户权限不足
+
     public static final int REPEATED_REQUEST = 40901; // 重复请求
 
     public static final int PREEM_FAIL = 40902; // 预占座失败
-
-    public static final int DISTANCE_SERVE_ERR = 50001; // 远程调用服务错误
 }

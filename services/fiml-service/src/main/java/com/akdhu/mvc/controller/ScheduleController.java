@@ -20,13 +20,13 @@ public class ScheduleController {
     @Autowired
     Schedule schedule;
 
-    @GetMapping("/schedule/getScheduleds")
+    @GetMapping("/admin/schedule/getScheduleds")
     public List<SechdulesWithTicketsDTO> getScheduled(@RequestParam Long movieId){
         log.info("获取排片详情 movieId ->{}",movieId);
         return schedule.get(movieId);
     }
 
-    @PostMapping("/schedule/addSchedule")
+    @PostMapping("/admin/schedule/addSchedule")
     public ResponseEntity<Object> addSchedule(@RequestBody AddScheduleDTO clientDto){
         log.info("新增排片 ->{}",clientDto.toString());
         Result<HashMap<String, Object>> result = schedule.put(clientDto);
@@ -38,7 +38,7 @@ public class ScheduleController {
         }
     }
 
-    @DeleteMapping("/schedule/delete")
+    @DeleteMapping("/admin/schedule/delete")
     public void delSchedule(@RequestParam Integer scheduleID){
         log.info("删除排场:{}",scheduleID);
         schedule.delete(scheduleID);

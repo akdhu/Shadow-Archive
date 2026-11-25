@@ -1,0 +1,21 @@
+auth:
+  role-mapping:
+    - path: /api/film/admin/**
+      role: 1
+    - path: /api/film/details
+      role: 0
+    - path: /api/film/filmKeyWord
+      role: 0
+    - path: /api/film/searchFilms
+      role: 0
+    - path: /api/social/getComments
+      role: 0
+    - path: /api/social/**
+      role: 0
+    - path: /api/film/session/**
+      role: 0
+    - path: /api/order/
+      role: 0
+  white-mapping:
+    - /api/auth/
+    - /api/film/getFilmList

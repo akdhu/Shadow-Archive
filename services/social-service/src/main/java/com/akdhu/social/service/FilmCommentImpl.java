@@ -144,6 +144,7 @@ public class FilmCommentImpl implements FilmComment {
         movieComment.setMovieId(clientMovieId);
         commentMapper.insertDuplicateComment(movieComment);
 
+
         // 发送事件
         log.info("发送消息至消息队列");
         HashMap<String, Object> redisStreamMap = new HashMap<>();

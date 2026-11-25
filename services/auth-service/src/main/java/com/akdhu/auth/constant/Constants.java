@@ -10,4 +10,5 @@ public class Constants {
     public static final String USER_LOGIN_CACHE_PREFIX = "user:login:cache:";
 
 
+    public static final String JTI_BLACKLIST = "user:jti:";
 }

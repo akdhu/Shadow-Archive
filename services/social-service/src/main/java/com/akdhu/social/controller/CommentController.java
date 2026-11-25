@@ -20,7 +20,7 @@ public class CommentController {
 
     @GetMapping("/getComments")
     public ResponseEntity<PageCommentDTO> getComment(Long id, int page){
-        log.info("请求进来了");
+        log.info("查询评论");
         PageCommentDTO comments = filmComment.getComment(id, page);
         if (null == comments) {
             return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

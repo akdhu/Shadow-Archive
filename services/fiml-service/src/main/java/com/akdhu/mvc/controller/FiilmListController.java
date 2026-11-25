@@ -33,7 +33,7 @@ public class FiilmListController {
         return ResponseEntity.status(HttpStatus.OK).body(filmList);
     }
 
-    @PostMapping("/addFilm")
+    @PostMapping("/admin/addFilm")
     public ResponseEntity<Object> addFilm(ClientFilmFormDTO filmForm){
         System.out.println(filmForm.toString());
         addFilm.add(filmForm);
@@ -41,7 +41,7 @@ public class FiilmListController {
     }
 
 
-    @GetMapping("/schedule/getFilmList")
+    @GetMapping("/admin/schedule/getFilmList")
     public ResponseEntity<Page<ESScheduledDTO>> getScheduleFilmList(@RequestParam int page) throws JsonProcessingException {
         if (page < 0){
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();

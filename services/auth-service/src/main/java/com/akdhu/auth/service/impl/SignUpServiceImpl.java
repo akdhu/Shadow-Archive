@@ -1,4 +1,4 @@
-package com.akdhu.auth.service;
+package com.akdhu.auth.service.impl;
 
 
 import cn.hutool.core.bean.BeanUtil;
@@ -7,6 +7,7 @@ import com.akdhu.auth.authtoken.TokenIssuer;
 import com.akdhu.auth.constant.Constants;
 import com.akdhu.auth.dao.UserMapper;
 import com.akdhu.auth.model.clientdto.ClientUserDTO;
+import com.akdhu.auth.service.SignUpService;
 import com.akdhu.model.model.util.Result;
 import com.akdhu.model.model.databasedto.DBUserDTO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -55,15 +56,14 @@ public class SignUpServiceImpl implements SignUpService {
         clientU.setUserId(userId);
 
         // 将密码和手机号加密
-        String gensalt = BCrypt.gensalt(6);
-        String hashphone = BCrypt.hashpw(phoneNum, gensalt);
-        String hashpw = BCrypt.hashpw(pw, gensalt);
+        String salt = BCrypt.gensalt(6);
+        String hashphone = BCrypt.hashpw(phoneNum, salt);
+        String hashpw = BCrypt.hashpw(pw, salt);
         clientU.setPhone(hashphone);
         clientU.setPassword(hashpw);
 
         // =======写入数据库=========
         DBUserDTO insertDBUDTO = BeanUtil.copyProperties(clientU, DBUserDTO.class);
-
         int insert = userMapper.insert(insertDBUDTO);
         if (insert ==0){
             log.error("数据库写入失败");

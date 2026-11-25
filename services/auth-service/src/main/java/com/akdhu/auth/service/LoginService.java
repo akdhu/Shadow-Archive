@@ -5,4 +5,6 @@ import com.akdhu.model.model.util.Result;
 
 public interface LoginService {
     Result login(ClientUserDTO clientU);
+
+    Result<String> logOut(String auth);
 }

@@ -1,39 +1,38 @@
 package com.akdhu.getway.filter;
 
+import cn.hutool.core.exceptions.ValidateException;
 import cn.hutool.crypto.digest.HmacAlgorithm;
 import cn.hutool.json.*;
 import cn.hutool.jwt.JWT;
+import cn.hutool.jwt.JWTValidator;
 import cn.hutool.jwt.signers.HMacJWTSigner;
-import com.akdhu.getway.dao.UserMapper;
 import com.akdhu.getway.model.UserTokenBean;
-import jakarta.annotation.Resource;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.annotation.Order;
-import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
-import org.springframework.http.server.reactive.ServerHttpResponse;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
+
 import java.util.List;
 
-import static com.akdhu.getway.constants.Constants.*;
 import static com.akdhu.model.model.constants.BusinessCodeConstant.*;
 
 @Component
 @Order(0)
 @Slf4j
+@Data
+@ConfigurationProperties(prefix = "auth")
 public class JwtAuthenticationGlobalFilter implements GlobalFilter {
 
 
@@ -41,14 +40,15 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
     @Value("${secretpass.sign.key}")
     private String signKey;
 
-    // 白名单路径
-    private static final List<String> WHITE_PATH = List.of(
-            "/api/auth/",
-            "/api/film",
-            "/api/social",
-            "/api/order"
+    @Autowired
+    private StringRedisTemplate redisTemplate;
 
-    );
+    @Autowired
+    private ResultFail resultFail;
+
+    private static final String JTI_BLACKLIST="user:jti:";
+    // 白名单路径
+    private List<String> whiteMapping;
 
 
     @Override
@@ -58,9 +58,9 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
         String path = request.getURI().getPath();
 
         // 判断请求路径是否在白名单里
-        boolean isInWhitePath = WHITE_PATH.stream().anyMatch(path::startsWith);
+        boolean isInWhitePath = whiteMapping.stream().anyMatch(path::startsWith);
         if (isInWhitePath) {
-            log.info("白名单请求:{}",path);
+            log.info("白名单请求:{}", path);
             return chain.filter(exchange);
         }
 
@@ -71,62 +71,61 @@ public class JwtAuthenticationGlobalFilter implements GlobalFilter {
 
         if (access == null) {
             log.error("请求没有携带Token");
-            return fail(exchange, HttpStatus.UNAUTHORIZED, HAS_NO_HEADER,"没有携带token");
+            return resultFail.fail(exchange, HttpStatus.UNAUTHORIZED, HAS_NO_HEADER, "没有携带token");
+        }
+
+        String subAccess = access;
+        if (access.regionMatches(true, 0, "Bearer", 0, 7)) { // 剥离Bearer
+            subAccess = access.substring(7).trim();
         }
 
         // 验证token
-        log.info("验证token ->{}",access);
-        JWT jwt = JWT.of(access);
+        log.info("验证token ->{}", subAccess);
+        JWT jwt = JWT.of(subAccess);
         // 验证签名
         HMacJWTSigner signer = new HMacJWTSigner(
-                HmacAlgorithm.HmacMD5.getValue(),
+                HmacAlgorithm.HmacSHA256.getValue(),
                 signKey.getBytes()
         );
         if (!jwt.verify(signer)) {
             log.error("签名验证失败");
-            return fail(exchange, HttpStatus.UNAUTHORIZED, SIGN_VERIFY_ERR,"签名验证错误");
+            return resultFail.fail(exchange, HttpStatus.UNAUTHORIZED, SIGN_VERIFY_ERR, "签名验证错误,请先登录");
         }
+
+        // 黑名单验证
+        String jti = (String) jwt.getPayload(JWT.JWT_ID);
+        if (StringUtils.hasText(jti) && redisTemplate.hasKey(JTI_BLACKLIST + jti)) {
+            // token位于黑名单中
+            return resultFail.fail(exchange,HttpStatus.UNAUTHORIZED,TOKEN_VERIFY_ERR,"token已被吊销");
+        }
+
+        // 验证时间
+        try {
+            JWTValidator.of(jwt).validateDate();
+        } catch (ValidateException e) {
+            return resultFail.fail(exchange, HttpStatus.UNAUTHORIZED, TOKEN_OUT_OF_TIME_ERR, "token过期");
+        }
+
 
         String payload = jwt.getPayloads().toString();
         boolean json = JSONUtil.isTypeJSON(payload);
         if (!json) {
             log.error("Token格式错误");
-            return fail(exchange, HttpStatus.UNAUTHORIZED,TOKEN_VERIFY_ERR, "用户验证失败");
+            return resultFail.fail(exchange, HttpStatus.UNAUTHORIZED, TOKEN_VERIFY_ERR, "用户验证失败");
         }
-        log.info("验证通过，token信息 ->{}",payload);
+        log.info("验证通过，token信息 ->{}", payload);
 
         JSONObject jsonObject = JSONUtil.parseObj(payload);
         UserTokenBean userToken = jsonObject.toBean(UserTokenBean.class);
 
 
-        LocalDateTime parse = LocalDateTime.parse(userToken.getPassTime(), DateTimeFormatter.ofPattern(TIME_PATTERN));
-        log.info("验证是否过期,access签发时间 ->{}",userToken.getPassTime());
-        // 验证access是否过期
-        if (LocalDateTime.now().isAfter(parse)) {
-            // 返回状态码给前端携带refresh重新请求auth-service
-
-            log.error("token过期");
-            return fail(exchange,HttpStatus.UNAUTHORIZED,TOKEN_OUT_OF_TIME_ERR,"access过期");
-        }
-
         log.info("验证通过");
-        return chain.filter(exchange.mutate().build());
-    }
-
-    @NonNull
-    private static Mono<Void> fail(ServerWebExchange exchange, HttpStatus statuCode,int businessCode, String message) {
-        log.warn("认证失败：code={},msg={}",businessCode,message);
-        ServerHttpResponse response = exchange.getResponse();
-        response.setStatusCode(statuCode);
-        // 设置响应体
-        response.getHeaders().add(HttpHeaders.CONTENT_TYPE, "application/json;charset=UTF-8");
-        HashMap<String, Object> map = new HashMap<>();
-        map.put("businessCode",businessCode);
-        map.put("msg",message);
-        String jsonStr = JSONUtil.toJsonStr(map);
-        byte[] bytes = jsonStr.getBytes(StandardCharsets.UTF_8);
-        DataBuffer wrap = response.bufferFactory().wrap(bytes);
-        return response.writeWith(Mono.just(wrap));
+        ServerHttpRequest mutate = request.mutate()
+                .header("X-User-Id", String.valueOf(userToken.getUserId()))
+                .header("X-User-Name", userToken.getUserName())
+                .header("X-User-Role", String.valueOf(userToken.getRole()))
+                .build();
+        return chain.filter(exchange.mutate().request(mutate).build());
     }
 
 }

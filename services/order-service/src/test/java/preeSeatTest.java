@@ -44,7 +44,7 @@ public class preeSeatTest {
     }
 
     // ========== 可调参数 ==========
-    private static final int THREADS = 60;              // 并发线程数
+    private static final int THREADS = 25000;              // 并发线程数
     private static final int REQUESTS_PER_THREAD = 1;  // 每线程请求数
     private static final long BASE_USER_ID = 10000L;    // 起始 userId(避免幂等冲突)
     private static final int SCHEDULE_ID = 11;          // 目标场次

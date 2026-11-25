@@ -9,7 +9,6 @@ import cn.hutool.jwt.signers.HMacJWTSigner;
 import cn.hutool.jwt.signers.JWTSigner;
 import com.akdhu.auth.AuthMainApplication;
 import com.akdhu.auth.model.clientdto.ClientUserDTO;
-import com.akdhu.auth.openfeign.secretpass.SecretPassFeignClient;
 import jakarta.annotation.Resource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -27,7 +26,6 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 @SpringBootTest(classes = AuthMainApplication.class)
-@Import(TestPass.class)
 public class Test {
     @org.junit.jupiter.api.Test
     public void bitCount(){
@@ -54,7 +52,7 @@ public class Test {
         boolean verify = tokenO.verify(jwtSigner);
 
         System.out.println(verify);
-        System.out.println(tokenO.getPayload().toString());
+        System.out.println(tokenO.getPayload("name").toString());
 
     }
 

@@ -1,15 +1,16 @@
-package com.akdhu.auth.service;
+package com.akdhu.auth.service.impl;
 
 import cn.hutool.crypto.digest.HmacAlgorithm;
 import cn.hutool.jwt.JWT;
 import cn.hutool.jwt.signers.HMacJWTSigner;
 import com.akdhu.auth.authtoken.TokenIssuer;
 import com.akdhu.auth.constant.Constants;
-import com.akdhu.auth.openfeign.secretpass.SecretPassFeignClient;
+import com.akdhu.auth.service.ReFresh;
 import com.akdhu.model.model.util.Result;
 import feign.FeignException;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,16 +25,17 @@ import static com.akdhu.model.model.constants.BusinessCodeConstant.*;
 
 @Slf4j
 @Service
-public class RefreshToken implements ReFresh{
+public class RefreshToken implements ReFresh {
 
     @Resource
-    StringRedisTemplate stringRedisTemplate;
+    private StringRedisTemplate stringRedisTemplate;
+
 
     @Resource
-    SecretPassFeignClient secretPassFeignClient;
+    private TokenIssuer tokenIssuer;
 
-    @Resource
-    TokenIssuer tokenIssuer;
+    @Value("${secretpass.user-sign.password}")
+    private String signKey;
 
     @Override
     public Result<Map<String, String>> freshToken(Map<String, String> header, Map<String, Object> requestBody) {
@@ -51,19 +53,6 @@ public class RefreshToken implements ReFresh{
             return Result.fail(HttpStatus.UNAUTHORIZED,failResultMap);
         }
         // 验证ClientToken
-
-        // 获取密钥
-        String signKey = null;
-        try {
-            log.info("获取远程密钥");
-            signKey = secretPassFeignClient.getSignKey();
-        } catch (FeignException e) {
-            // 远程调用出错
-            log.error("无法获取远程密钥服务");
-            failResultMap.put("businessCode",String.valueOf(DISTANCE_SERVE_ERR));
-            failResultMap.put("msg","服务器内部错误");
-            return Result.fail(HttpStatus.INTERNAL_SERVER_ERROR,failResultMap);
-        }
 
 
         HMacJWTSigner signer = new HMacJWTSigner(HmacAlgorithm.HmacMD5.getValue(), signKey.getBytes());
@@ -110,10 +99,11 @@ public class RefreshToken implements ReFresh{
         }
         log.info("比对成功，签发新token");
 
+        stringRedisTemplate.delete(USER_TOKEN_PREFIX+username);
         // 签名一个新的Token
         HashMap<String, String> map = new HashMap<>();
         map.put("userName",username);
-        map.put("role",userInfo.get("userInfo"));
+        map.put("role",userInfo.get("role"));
         map.put("userId",userInfo.get("userId"));
         String passTime = LocalDateTime.now().plusHours(1).format(DateTimeFormatter.ofPattern(Constants.TIME_PATTERN));
         map.put("passTime",passTime);
