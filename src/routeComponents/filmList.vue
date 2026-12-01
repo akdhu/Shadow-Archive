@@ -124,7 +124,7 @@ export default {
     handleAddFilm() {},
 
     handleCurrentChange(newPage) {
-      // TODO 子组件触发分页事件时，更新当前页码并发送请求
+      // 子组件触发分页事件时，更新当前页码并发送请求
       this.loadFilms(newPage);
     },
   },

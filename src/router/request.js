@@ -50,9 +50,11 @@ sendRequest.interceptors.response.use(
                             const refreshTooken = localStorage.getItem("refreshToken");
                             refreshTooken ? refresh(refreshTooken) : router.push({ name: 'Login' });
                         }
-
+            
                     }
-                    // TODO router.push({ name: 'Login' });
+                    Message.error("登录状态已失效，请重新登录");
+                    router.push({ name: 'Login' });
+                
                     break;
                 case 403:
                     Message.error("没有权限访问");
@@ -94,10 +96,11 @@ function refresh(token) {
     }).catch(err => {
         isRefreshing = false;
         console.log(err.response)
-        switch (err.response.status) {
-            case 401:
-                Message.error(err.response.data.businessCode);
-                break;
+        // 刷新失败视为登录状态失效，清除本地 token 并跳转登录页
+        if (err.response && err.response.status === 401) {
+            authStore.logOut();
+            Message.error("登录状态已失效，请重新登录");
+            router.push({ name: 'Login' });
         }
     })
 }

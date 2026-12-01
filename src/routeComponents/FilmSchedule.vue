@@ -175,9 +175,9 @@ export default {
     /**
      * 从后端拉取影片列表
      *
-     * 后端数据模型（film/getFilmList 或 film/searchFilms，均可分页）：
+     * 后端数据模型：
      * {
-     *   content: [                      // 当前页影片数组
+     *   content: [                      
      *     {
      *       id: number,                // 影片 id
      *       title: string,             // 片名
@@ -196,8 +196,8 @@ export default {
       const keyword = this.searchKeyword.trim();
       // 搜索时走 film/searchFilms 接口，否则走 film/getFilmList 接口
       const url = keyword
-        ? "film/scheduled/searchFilms"
-        : "film/schedule/getFilmList";
+        ? "film/admin/scheduled/searchFilms"
+        : "film/admin/schedule/getFilmList";
       const params = keyword ? { page, q: keyword } : { page };
       if (page > 1) this.loadingMore = true;
       sendRequest
@@ -220,7 +220,7 @@ export default {
     /**
      * 从后端拉取某部影片的所有排场
      *
-     * 后端数据模型（按 filmId 拉取该影片所有排场）：
+     * 后端数据模型:
      * {
      *   id: number,              // 排场 id
      *   movieId: number,          // 影片 id
@@ -230,12 +230,11 @@ export default {
      *   price: number,           // 票价（元）
      *   remaining: number        // 余座
      * }
-     * 座位图（seatMap）不作为排场的一部分下发，仅供购票页按场次单独请求渲染。
      */
     loadSchedules(movieId) {
       if (this.scheduleMap[movieId]) return;
       sendRequest
-        .get("film/schedule/getScheduleds", {
+        .get("film/admin/schedule/getScheduleds", {
           params: { movieId: movieId },
         })
         .then((res) => {
@@ -244,7 +243,7 @@ export default {
         })
         .catch(() => {});
     },
-    // 点击「查看」/「收起」切换展开
+    // 查看/收起切换展开
     toggleExpand(row) {
       if (this.isExpanded(row.id)) {
         this.expandedRows = this.expandedRows.filter((id) => id !== row.id);
@@ -253,7 +252,7 @@ export default {
         this.loadSchedules(row.id);
       }
     },
-    // 兼容 el-table 自带的展开箭头行为
+    
     handleExpandChange(row) {
       if (this.isExpanded(row.id)) {
         this.expandedRows = this.expandedRows.filter((id) => id !== row.id);
@@ -282,7 +281,7 @@ export default {
         .then(() => {
           //  调用后端删除接口
           sendRequest
-            .delete("film/schedule/delete", { params: { scheduleID: s.id } })
+            .delete("film/admin/schedule/delete", { params: { scheduleID: s.id } })
             .then(() => {
               this.$message.success("删除成功");
             })
@@ -304,7 +303,7 @@ export default {
       console.log("新增排场");
       this.submitting = true;
       sendRequest
-        .post("film/schedule/addSchedule", data)
+        .post("film/admin/schedule/addSchedule", data)
         .then((res) => {
           const resp = res.data || {};
           // 以后端返回为准，缺失时回退到提交参数

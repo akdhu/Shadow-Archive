@@ -298,7 +298,7 @@ export default {
       this.filmForm.genres.forEach((genre, index) => {
         formData.append(`genres[${index}]`, genre);
       });
-      sendRequest.post('/film/addFilm', formData, {
+      sendRequest.post('/film/admin/addFilm', formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       }).then((res) => {
         this.$message.success("影片添加成功");
