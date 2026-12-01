@@ -1,0 +1,17 @@
+server:
+  port: 8087
+spring:
+  application:
+    name: order-service
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/shadow_archive
+    username: root
+    password: 123456
+logging:
+  level:
+    java.sql: debug
+    org.apache.ibatis: debug
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

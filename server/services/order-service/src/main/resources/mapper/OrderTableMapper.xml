@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.akdhu.mvc.dao.ScheduleSeatMapper">
+    <!--
+        {1:{"A1","A2"}}
+        {2:{"A1","A2"}}
+    -->
+    <delete id="delBySeats">
+        DELETE FROM shadow_archive.schedule_seat WHERE
+        <foreach collection="seatWithSchedule" index="schedule" item="seats" open="(" separator=") OR (" close=")">
+            schedule_id=#{schedule} AND seat_id IN
+            <foreach collection="seats" item="seatId" open="(" separator="," close=")">#{seatId}</foreach>
+        </foreach>
+    </delete>
+</mapper>
