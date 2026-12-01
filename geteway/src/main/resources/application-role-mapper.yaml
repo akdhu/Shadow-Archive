@@ -14,7 +14,7 @@ auth:
       role: 0
     - path: /api/film/session/**
       role: 0
-    - path: /api/order/
+    - path: /api/order/**
       role: 0
   white-mapping:
     - /api/auth/

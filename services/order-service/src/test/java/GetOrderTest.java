@@ -21,4 +21,12 @@ public class GetOrderTest {
         myOrderDTO.setStatus(0);
         Result<HashMap<String, Object>> result = getOrderService.getOrder(myOrderDTO);
     }
+
+    @Test
+    public void timeTest(){
+        long l = System.currentTimeMillis();
+        long lr = System.currentTimeMillis() / 1000;
+        System.out.println("不除以1000"+l);
+        System.out.println("除以1000"+lr);
+    }
 }

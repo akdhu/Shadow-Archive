@@ -4,6 +4,8 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+
+import java.time.LocalDateTime;
 import java.util.Date;
 import lombok.Data;
 
@@ -24,6 +26,8 @@ public class ScheduleSeatDTO {
     private Integer version;
 
     private Date lockExpireTime;
+
+    private LocalDateTime saleEndTime;
 
     @Override
     public boolean equals(Object that) {

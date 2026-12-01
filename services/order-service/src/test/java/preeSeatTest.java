@@ -25,7 +25,7 @@ public class preeSeatTest {
         dto.setScheduleId(11);
 
         HashMap<String, Object> resultMap = new HashMap<>();
-        service.preemSeat(dto,resultMap);
+//        service.preemSeat(dto,resultMap);
     }
 
     @Test

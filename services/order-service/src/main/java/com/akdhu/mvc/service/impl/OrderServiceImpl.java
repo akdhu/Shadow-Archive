@@ -23,7 +23,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.core.RedisOperations;
+import org.springframework.data.redis.core.SessionCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.http.HttpStatus;
@@ -83,9 +86,10 @@ public class OrderServiceImpl implements OrderService {
 
     }
 
-    /*
-     * 预展座
-     * */
+    /**
+     * 预展座实现逻辑
+     *
+     */
     @Override
     public Result<HashMap<String, Object>> placeAndOrder(UserOrderDTO orderDTO) {
         HashMap<String, Object> resultMap = new HashMap<>(); // 结果集
@@ -94,17 +98,16 @@ public class OrderServiceImpl implements OrderService {
         Result<HashMap<String, Object>> idemConf = checkIdem(orderDTO, resultMap);
         if (idemConf != null) return idemConf;
 
-
-        log.info("lua脚本判断库存及其抢座判断");
-        Result<HashMap<String, Object>> preemConf = preemSeat(orderDTO, resultMap);
-        if (preemConf != null) return preemConf;
-
         // 生成订单号
         String orderNum = createOrderNum(orderDTO.getUserId());
         resultMap.put("orderNum", orderNum);
         log.info("生成订单号 ->{}", orderNum);
 
-/*        // TODO 丢到消息队列
+        log.info("lua脚本判断库存及其抢座判断");
+        Result<HashMap<String, Object>> preemConf = preemSeat(orderDTO, resultMap, orderNum);
+        if (preemConf != null) return preemConf;
+
+
         log.info("加入消息队列落库");
         orderDTO.setOrderNum(orderNum);
 
@@ -120,14 +123,15 @@ public class OrderServiceImpl implements OrderService {
 
         redisTemplate.opsForStream().add(Constants.ORDER_QUEUE_KEY, orderJsonMap);
 
-        return Result.ok(resultMap);*/
-        return null;
+        return Result.ok(resultMap);
 
     }
 
-    /*
-     * 支付
-     * */
+    /**
+     * 支付逻辑实现
+     *
+     * @param clientDTO 客户端数据
+     */
     @Override
     @Transactional
     public Result<HashMap<String, Object>> pay(PayDTO clientDTO) {
@@ -186,7 +190,7 @@ public class OrderServiceImpl implements OrderService {
 
     * */
     @Nullable
-    public Result<HashMap<String, Object>> preemSeat(UserOrderDTO orderDTO, HashMap<String, Object> resultMap) {
+    private Result<HashMap<String, Object>> preemSeat(UserOrderDTO orderDTO, HashMap<String, Object> resultMap, String orderNum) {
 
         Integer scheduleId = orderDTO.getScheduleId();
 
@@ -204,13 +208,19 @@ public class OrderServiceImpl implements OrderService {
         luaKey.add(Constants.REMAIN_SEATS_KEY + scheduleId);
         luaKey.add(Constants.REMAIN_STATUS_KEY + scheduleId);
         luaKey.add(Constants.SESSION_INFO + scheduleId);
+        luaKey.add(Constants.ORDER_STATUS_KEY);
 
-        String now = String.valueOf(System.currentTimeMillis() / 1000); // 标准时间线
 
-
-        long deadline = System.currentTimeMillis() + 15_000; // 15秒缓存重建时间
+        long deadline = System.currentTimeMillis() + Duration.ofSeconds(15).toMillis(); // 15秒缓存重建时间
         while (System.currentTimeMillis() < deadline) {
-            Long result = redisTemplate.execute(PREEMPTION_SEAT, luaKey, seat_json, now); // 脚本执行
+
+            long curSecond = System.currentTimeMillis() / 1000;
+            String now = String.valueOf(curSecond); // 标准时间线
+            long orderPassTime = curSecond + Duration.ofMinutes(15).toSeconds(); // 订单过期时间 900s/15m
+            Long result = redisTemplate.execute(PREEMPTION_SEAT,
+                    luaKey,
+                    seat_json, now, orderNum , String.valueOf(orderPassTime) // ARGV
+            ); // 脚本执行
             log.info("预占座结果 ->{}", result);
 
             if (1 == result) return null; // 抢座成功
@@ -236,8 +246,9 @@ public class OrderServiceImpl implements OrderService {
     /**
      * 自旋枪锁骨架
      * return null成功 非null=业务失败返回Result
-     * */
-    public Result<HashMap<String, Object>> lockModel(Integer scheduleId, Supplier<Result<HashMap<String, Object>>> doSomething) {
+     *
+     */
+    private Result<HashMap<String, Object>> lockModel(Integer scheduleId, Supplier<Result<HashMap<String, Object>>> doSomething) {
 
         String lockKey = Constants.RESOLVE_PREHEAT_LOCK + scheduleId;
         String lockThread = String.valueOf(Thread.currentThread().threadId());
@@ -271,14 +282,14 @@ public class OrderServiceImpl implements OrderService {
     }
 
 
-
     /**
      * 抢座失败动作选择器
      *
      * @param resultCode 脚本返回值
      * @return 抢座失败执行的动作
-     * @return  null 抢座失败原因 -> 未开售/已售罄
-     * */
+     * @return null 抢座失败原因 -> 未开售/已售罄
+     *
+     */
 
     private Supplier<Result<HashMap<String, Object>>> selectHandle(int resultCode, int scheduleId, HashMap<String, Object> resultInfo) {
         switch (resultCode) {
@@ -303,18 +314,42 @@ public class OrderServiceImpl implements OrderService {
     @Nullable
     public Result<HashMap<String, Object>> rebuildSeatStatus(Integer scheduleId) {
         List<ScheduleSeatDTO> seatDTOS = rebuildCacheMapper.buildStatus(scheduleId);
-        String seatStatusKey = Constants.REMAIN_STATUS_KEY + scheduleId;
 
         Map<String, String> statusMap = seatDTOS.stream()
-                .filter(s ->null != s && null != s.getStatus() && null != s.getSeatId())
+                .filter(s -> null != s && null != s.getStatus() && null != s.getSeatId()) // 过滤所有状态和id都为null的数据
                 .collect(Collectors.toMap(ScheduleSeatDTO::getSeatId, s -> s.getStatus().toString()));
 
+        String seatStatusKey = Constants.REMAIN_STATUS_KEY + scheduleId; // key
+        long timeOut = seatDTOS.getFirst()
+                .getSaleEndTime()
+                .atZone(ZoneId.systemDefault())
+                .toEpochSecond() - (System.currentTimeMillis() / 1000) + 15; // 过期时间加上15秒
         if (statusMap.isEmpty()) {
             log.warn("该场次座位未售出");
             // 重建KEY
-            redisTemplate.opsForHash().put(seatStatusKey, "A0", "99");
+            SessionCallback<RedisOperations<String, String>> callback = new SessionCallback<>() {
+                @Nullable
+                @Override
+                public <K, V> RedisOperations<String, String> execute(RedisOperations<K, V> operations) throws DataAccessException {
+                    RedisOperations<String, String> ops = (RedisOperations<String, String>) operations;
+                    ops.opsForHash().put(seatStatusKey, "_init_", "1");
+                    ops.expire(seatStatusKey, Duration.ofSeconds(timeOut));
+                    return ops;
+                }
+            };
+            redisTemplate.execute(callback);
         } else {
-            redisTemplate.opsForHash().putAll(seatStatusKey, statusMap);
+            SessionCallback<RedisOperations<String, String>> callback = new SessionCallback<>() {
+                @Nullable
+                @Override
+                public <K, V> RedisOperations<String, String> execute(RedisOperations<K, V> operations) throws DataAccessException {
+                    RedisOperations<String, String> ops = (RedisOperations<String, String>) operations;
+                    ops.opsForHash().putAll(seatStatusKey, statusMap);
+                    ops.expire(seatStatusKey, Duration.ofSeconds(timeOut));
+                    return ops;
+                }
+            };
+            redisTemplate.execute(callback);
         }
 
         return null;
@@ -332,9 +367,12 @@ public class OrderServiceImpl implements OrderService {
             return Result.fail(HttpStatus.CONFLICT, resultMap);
         }
 
-        log.info("重建余座缓存");
+        long timeOutSecond = remainSeat.getSaleEndTime()
+                .atZone(ZoneId.systemDefault())
+                .toEpochSecond() - (System.currentTimeMillis() / 1000) + 15;
+        log.info("重建余座缓存,TTL/s:{}", timeOutSecond);
         redisTemplate.opsForValue().set(Constants.REMAIN_SEATS_KEY + scheduleId,
-                String.valueOf(remainSeat.getRemainSeat()));
+                String.valueOf(remainSeat.getRemainSeat()), Duration.ofSeconds(timeOutSecond));
         return null;
     }
 
@@ -387,9 +425,6 @@ public class OrderServiceImpl implements OrderService {
         });
         return null;
     }
-
-
-
 
 
     @Nullable

@@ -11,7 +11,7 @@ import java.util.List;
 public interface RebuildCacheOrderMapper {
 
     @Select("""
-            SELECT hall.total_seats - COUNT(ss.id) AS remain_seat
+            SELECT hall.total_seats - COUNT(ss.id) AS remain_seat,ms.sale_end_time
             FROM movie_schedule AS ms
                      LEFT JOIN schedule_seat AS ss ON ss.schedule_id = ms.id
                      LEFT JOIN hall ON ms.hall_id = hall.id WHERE ms.id = #{scheduleId}
@@ -20,7 +20,7 @@ public interface RebuildCacheOrderMapper {
     RebuildCacheForOrderDTO buildSeat(Integer scheduleId);
 
     @Select("""
-            SELECT ss.seat_id, ss.status
+            SELECT ss.seat_id, ss.status,ms.sale_end_time
             FROM movie_schedule ms
                      LEFT JOIN schedule_seat AS ss ON ms.id = ss.schedule_id
             WHERE ms.id =#{scheduleId}

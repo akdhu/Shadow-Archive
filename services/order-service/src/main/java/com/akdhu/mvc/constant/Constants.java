@@ -8,9 +8,9 @@ public class Constants {
 
     public static final String ORDER_DB_IDEM_KEY = "order:idem:db:";
 
-    public static final String REMAIN_SEATS_KEY = "order:remain:seats:";
+    public static final String REMAIN_SEATS_KEY = "order:remain:seats:"; // 座位总数
 
-    public static final String REMAIN_STATUS_KEY = "order:remain:status:";
+    public static final String REMAIN_STATUS_KEY = "order:remain:status:"; // 余座状态
 
     public static final String ORDER_QUEUE_KEY = "order:queue:";
 
@@ -26,6 +26,7 @@ public class Constants {
 
     public static final String SESSION_INFO = "order:session:status:"; // 预热场次信息
 
+    public static final String ORDER_STATUS_KEY = "order:status"; // 订单ZADD Key
 
     /*
     * 归档实现静态变量

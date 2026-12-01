@@ -19,6 +19,9 @@ local remain_status_key = KEYS[2]
 -- 场次状态信息key{order:session:status+sessionId}
 local session_status_key =KEYS[3]
 
+--ZADD订单状态队列Key{order:status}
+local order_status_key = KEYS[4]
+
 
 -- 余座状态 HashKey {A1,A2}
 local remain_hash_key = cjson.decode(ARGV[1])
@@ -26,6 +29,12 @@ local need_count = #remain_hash_key
 
 -- 时间线
 local now = tonumber(ARGV[2])
+--订单号
+local order_num = ARGV[3]
+
+--订单过期时间
+local order_pass_time = tonumber(ARGV[4])
+
 
 --判断key状态
 if redis.call("EXISTS", remain_status_key) == 0 then
@@ -76,10 +85,13 @@ for i = 1, need_count do
     end
 end
 
--- 将全部座位状态置为1预占座
+-- 将全部座位状态置为2预占座
 for i = 1, need_count do
 redis.call("HSET",remain_status_key,remain_hash_key[i],"2")
 end
 -- 扣减余座
 redis.call("DECRBY",remain_seat_key,need_count);
+
+--将订单号加入待支付队列中
+redis.call("ZADD", order_status_key,order_pass_time, order_num)
 return 1;
